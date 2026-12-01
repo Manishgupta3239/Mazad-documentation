@@ -11,6 +11,9 @@ const REFRESH_TOKEN =
 const REDIRECT_URI = "http://www.zoho.com/books";
 const WEBHOOK_BASE =
   "https://www.zohoapis.com/books/v3/settings/incomingwebhooks";
+const CRM_FUNCTION_BASE = "https://sandbox.zohoapis.com/crm/v7/functions";
+const CRM_ZAPI_KEY =
+  "1003.37cfc8dfe3f2927888972fc254ae3e50.c86cc20495ef9e5e89bfc50f49c5a372";
 const WH_CREATE_INVOICE = {
   name: "iw__sb_941299173_create_inovoice",
   key: "wSsVR60grkXzB64oz2CuILtqzA5dA1nyFER%2BilfwvyCpSvyTocc%2BnkfKVgWuFPcfFDFrFzsSrel8mhlV1GFa2Yl4mFECDSiF9mqRe1U4J3x1%2B9u09VWkByoy%2FFDaQ4MMxg5ikmFmEKdw9TTjjf6hN3GxVJyYPRg%3D",
@@ -22,6 +25,10 @@ const WH_CREATE_PAYMENT = {
 const WH_INVOICE_LINK = {
   name: "iw__sb_941299173_get_invoice_view_link",
   key: "wSsVR60grkXzB64oz2CuILtqzA5dA1nyFER%2BilfwvyCpSvyTocc%2BnkfKVgWuFPcfFDFrFzsSrel8mhlV1GFa2Yl4mFECDSiF9mqRe1U4J3x13My11GCkByoy%2FFDaQ4MMxg5ikmFmEKd04iXdkPWIMXa9R6yHNxjwiNK1A3o%3D",
+};
+const WH_GET_ALL_INVOICES = {
+  name: "iw__sb_941299173_get_all_invoices",
+  key: "wSsVR60grkXzB64oz2CuILtqzA5dA1nyFER%2BilfwvyCpSvyTocc%2BnkfKVgWuFPcfFDFrFzsSrel8mhlV1GFa2Yl4mFECDSiF9mqRe1U4J3x17O2t7X%2BkByoy%2FFDaQ4MMxg5ikmFmEKd04iXdmPeSAXawVJyYPRj0",
 };
 const WH_CREATE_DEPOSIT = {
   name: "iw__sb_941299173_create_deposits",
@@ -52,6 +59,22 @@ const webhookUrlBox = (method, wh) => `
     <div class="url"><span class="base">${WEBHOOK_BASE}/${wh.name}/execute</span><span class="q">?</span><span class="pr"><span class="k">auth_type</span><span class="q">=</span><span class="v">apikey</span><span class="q">&amp;</span></span><span class="pr"><span class="k">encapiKey</span><span class="q">=</span><span class="v">${wh.key}</span></span></div>
   </div>`;
 
+const crmUrlBox = (method, fnName) => `
+  <div class="url-box reveal">
+    <div class="url-top"><span class="method ${method}">${method}</span><span class="grow">Endpoint URL</span>${copyBtn(`${CRM_FUNCTION_BASE}/${fnName}/actions/execute?auth_type=apikey&amp;zapikey=${CRM_ZAPI_KEY}`)}</div>
+    <div class="url"><span class="base">${CRM_FUNCTION_BASE}/${fnName}/actions/execute</span><span class="q">?</span><span class="pr"><span class="k">auth_type</span><span class="q">=</span><span class="v">apikey</span><span class="q">&amp;</span></span><span class="pr"><span class="k">zapikey</span><span class="q">=</span><span class="v">${CRM_ZAPI_KEY}</span></span></div>
+  </div>`;
+
+const suiteBanner = (id, kind, eyebrow, title, desc, badge) => `
+  <div class="suite-banner ${kind} reveal" id="${id}">
+    <div>
+      <div class="suite-eyebrow">${eyebrow}</div>
+      <h2>${title}</h2>
+      <p>${desc}</p>
+    </div>
+    <span class="suite-badge">${badge}</span>
+  </div>`;
+
 const codeBlock = (title, badge, json) => {
   const badgeClass = badge === "REQUEST" ? "badge-req" : "badge-ok";
   const badgeText = badge === "REQUEST" ? "JSON · REQUEST" : "JSON · SUCCESS";
@@ -74,11 +97,12 @@ function highlightJson(src) {
     .split("\n")
     .map((line) => {
       const out = line.replace(
-        /("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?)|([{}[\],:])/g,
-        (_match, str, colon, num, punct) => {
+        /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?)|([{}[\],:])/g,
+        (_match, str, colon, bool, num, punct) => {
           if (str && colon)
             return `<span class="j-k">${esc(str)}</span><span class="j-p">:</span>`;
           if (str) return `<span class="j-s">${esc(str)}</span>`;
+          if (bool) return `<span class="j-b">${bool}</span>`;
           if (num) return `<span class="j-n">${num}</span>`;
           return `<span class="j-p">${punct}</span>`;
         },
@@ -139,16 +163,54 @@ const CREATE_INVOICE_RESPONSE = `{
   "code": 0,
   "message": "success",
   "response": {
-    "client_asset_owner_id": "119",
+    "mazad_asset_owner_id": "119",
     "code": 0,
-    "zoho_customer_id": "1528435000000146089",
-    "zoho_asset_owner_id": "1528435000000107011",
-    "client_customer_id": "110",
-    "invoice_id": "1528435000000186002",
-    "customer_name": "John test",
-    "message": "Invoice created successfully",
-    "asset_owner_name": "test 2",
-    "invoice_number": "INV-000042"
+    "zoho_customer_id": "1528435000000225059",
+    "zoho_asset_owner_id": "1528435000000225103",
+    "status_updated": true,
+    "mazad_user_id": "115",
+    "mazad_asset_owner_name": "Anjali Joshi",
+    "invoice_id": "1528435000000751002",
+    "message": "Invoice created and marked as sent successfully",
+    "invoice_number": "INV-000147",
+    "mazad_user_name": "Vikram Malhotra",
+    "invoice_status": "sent"
+  }
+}`;
+
+const GET_CUSTOMER_INVOICES_WH_BODY = `{
+  "mazad_user_id": "119",
+  "status": "paid",
+  "date_start": "2026-01-01",
+  "date_end": "2026-11-06"
+}`;
+
+const GET_CUSTOMER_INVOICES_WH_RESPONSE = `{
+  "code": 0,
+  "message": "success",
+  "response": {
+    "total_balance": 9810,
+    "zoho_customer_id": "1528435000000225103",
+    "invoices": [
+      {
+        "date": "2026-10-14",
+        "total": 100,
+        "balance": 100,
+        "due_date": "2026-10-21",
+        "invoice_id": "1528435000000367042",
+        "invoice_number": "INV-000091",
+        "reference_number": "",
+        "currency_code": "BHD",
+        "status": "overdue"
+      }
+    ],
+    "total_amount": 12210,
+    "mazad_user_id": "119",
+    "invoice_count": 7,
+    "message": "Invoices fetched successfully",
+    "operation": "get_all_invoices",
+    "mazad_user_name": "Anjali Joshi",
+    "status": "success"
   }
 }`;
 
@@ -171,31 +233,99 @@ const CREATE_PAYMENT_RESPONSE = `{
   "code": 0,
   "message": "success",
   "response": {
+    "amount_paid": 5000,
+    "payment_mode": "creditcard",
     "code": 0,
-    "zoho_customer_id": "1528435000000146089",
-    "payment_number": "16",
-    "payment_id": "1528435000000187014",
-    "client_customer_id": "3001",
-    "customer_name": "John test",
-    "message": "Payment created successfully"
+    "zoho_customer_id": "1528435000000225059",
+    "payment_status": "",
+    "mazad_user_id": "115",
+    "total_amount_applied": 5000,
+    "message": "Payment created and applied to invoice(s) successfully",
+    "reference_number": "NBB20t4o802wfwo37h48wjwefeew33g7yje30001",
+    "mazad_user_name": "Vikram Malhotra",
+    "rrn": "NBB20t4o802wfwo37h48wjwefeew33g7yje30001",
+    "account_id": "1528435000000305020",
+    "invoices": [
+      {
+        "invoice_balance_after": 3000,
+        "invoice_id": "1528435000000751002",
+        "invoice_balance_before": 8000,
+        "amount_applied": 5000
+      }
+    ],
+    "payment_number": "150",
+    "payment_id": "1528435000000755002"
   }
 }`;
 
 const CUSTOMER_DEPOSIT_BODY = `{
-  "mazad_user_id": "114",
-  "amount": 4000.000,
-  "rrn": "NBB20tdskjfkls834736768832hii89o80233e30001",
-  "channel": "gateway",
-  "mode": "creditcard",
-  "date": "2026-05-18"
+  "mazad_user_id": "115",
+  "amount": 5000.00,
+  "rrn": "NBB20tdfwerff434fef54t4ewfewe30001",
+  "channel": "benefit",
+  "payment_mode": "banktransfer",
+  "date": "2026-10-22"
+}`;
+
+const CUSTOMER_DEPOSIT_RESPONSE = `{
+  "code": 0,
+  "message": "success",
+  "response": {
+    "amount": 5000,
+    "payment_mode": "creditcard",
+    "zoho_customer_id": "1528435000000225059",
+    "channel": "benefit",
+    "mazad_user_id": "115",
+    "description": "USER ID 115 | NBB Merchant PURCHASE | Deposit | RRN NBB20tdfwerff434fef54t4ewfewe30001",
+    "message": "Customer deposit created successfully without applying it to an invoice",
+    "mazad_user_name": "Vikram Malhotra",
+    "rrn": "NBB20tdfwerff434fef54t4ewfewe30001",
+    "reference": "NBB20tdfwerff434fef54t4ewfewe30001",
+    "payment_number": "149",
+    "payment_id": "1528435000000749034",
+    "account_code": "10551C",
+    "deposit_account": "10551C - NBB Merchant Account (15170600)",
+    "operation": "deposit",
+    "status": "success",
+    "account_source": "channel_mapping"
+  }
 }`;
 
 const REFUND_BODY = `{
-  "mazad_user_id": "115",
-  "refund_amount": 5000,
-  "rrn": "NBB20tdskj4eopfgeg4euh9o9e89o80233e30001",
-  "refund_reference": "REF-068",
-  "date": "2026-10-30"
+  "mazad_user_id": "1222",
+  "refund_amount": 50,
+  "rrn": "NBB20tdfwerff434fefgerdewfewe30001",
+  "refund_reference": "REF-077",
+  "refund_mode": "bank_transfer",
+  "date": "2026-11-18"
+}`;
+
+const REFUND_RESPONSE = `{
+  "code": 0,
+  "message": "success",
+  "response": {
+    "code": 0,
+    "response": {
+      "zoho_customer_id": "1528435000000225059",
+      "unapplied_balance_before": 4700,
+      "mazad_user_id": "115",
+      "original_payment_mode": "creditcard",
+      "refund_reference": "REF-071",
+      "unapplied_balance_after": 2700,
+      "message": "Refund created successfully from the same account as the original customer payment",
+      "refund_id": "1528435000000757003",
+      "mazad_user_name": "Vikram Malhotra",
+      "reference": "NBB20tdfwerff434fef54t4ewfewe30001",
+      "original_payment_id": "1528435000000749034",
+      "original_payment_number": "149",
+      "refund_amount": 2000,
+      "refund_account_id": "1528435000000305044",
+      "operation": "refund",
+      "status": "success",
+      "refund_account_name": "NBB Merchant Account (15170600)"
+    },
+    "message": "success"
+  }
 }`;
 
 const APPLY_CREDIT_BODY = `{
@@ -207,6 +337,108 @@ const APPLY_CREDIT_BODY = `{
       "amount": 560
     }
   ]
+}`;
+
+const APPLY_CREDIT_RESPONSE = `{
+  "code": 0,
+  "message": "success",
+  "response": {
+    "code": 0,
+    "zoho_customer_id": "1528435000000225059",
+    "invoice_balance_after": 2700,
+    "mazad_user_id": "115",
+    "invoice_id": "1528435000000751002",
+    "total_amount_applied": 300,
+    "customer_name": "Vikram Malhotra",
+    "message": "Payment credits applied to invoice successfully",
+    "invoice_balance_before": 3000,
+    "payments_used": [
+      {
+        "payment_id": "1528435000000749034",
+        "amount_applied": 300
+      }
+    ]
+  }
+}`;
+
+const CRM_CREATE_CONTACT_BODY = `{
+  "Last_Name": "Manish test",
+  "Email": "PM.Manish@Mot789apaYojna.com",
+  "Mazad_User_ID": 122980,
+  "Salutation": "Mr.",
+  "First_Name": "Manish Gupta",
+  "Title": "PM India",
+  "Department": "Procurement",
+  "Date_of_Birth": "1990-05-15",
+  "Lead_Source": "Advertisement",
+  "Description": "Contact created via Mazad API test",
+  "Phone": "05221234567",
+  "Mobile": "9876543210",
+  "Home_Phone": "05227654321",
+  "Other_Phone": "9123456780",
+  "Fax": "05229998887",
+  "Secondary_Email": "rahul.alt@example.com",
+  "Skype_ID": "rahul.sharma.skype",
+  "Twitter": "rahulsharma",
+  "Email_Opt_Out": false,
+  "Mailing_Street": "12, Hazratganj",
+  "Mailing_City": "Lucknow",
+  "Mailing_State": "Uttar Pradesh",
+  "Mailing_Zip": "226001",
+  "Mailing_Country": "India",
+  "Other_Street": "45, Connaught Place",
+  "Other_City": "New Delhi",
+  "Other_State": "Delhi",
+  "Other_Zip": "110001",
+  "Other_Country": "India",
+  "Company_Name": "test compnay",
+  "Company_Registration_Number": "123456",
+  "Personal_ID_Number": "123435dfgg",
+  "Nationality": "Indian",
+  "Status": "Not Verified",
+  "Gender": "Male"
+}`;
+
+const CRM_EDIT_CUSTOMER_BODY = `{
+  "Mazad_User_ID": "1000001",
+  "Last_Name": "Khan",
+  "Email": "ahmed@example.com",
+  "Status": "Active",
+  "Salutation": "Mr.",
+  "First_Name": "Manisha Ali",
+  "Assistant": "Khan",
+  "Asst_Phone": "+971500000001",
+  "Date_of_Birth": "1990-05-21",
+  "Department": "Procurement",
+  "Description": "Updated via API",
+  "Fax": "+97140000000",
+  "Home_Phone": "+97140000001",
+  "Lead_Source": "Web Download",
+  "Mobile": "+971501234567",
+  "Phone": "+97140000002",
+  "Other_Phone": "+97140000003",
+  "Secondary_Email": "ahmed.alt@example.com",
+  "Skype_ID": "ahmed.mansouri",
+  "Title": "Procurement Manager",
+  "Twitter": "@ahmed_m",
+  "Mailing_Street": "123 Sheikh Zayed Road",
+  "Mailing_City": "Dubai",
+  "Mailing_State": "Dubai",
+  "Mailing_Zip": "00000",
+  "Mailing_Country": "United Arab Emirates",
+  "Other_Street": "45 Corniche Road",
+  "Other_City": "Abu Dhabi",
+  "Other_State": "Abu Dhabi",
+  "Other_Zip": "00001",
+  "Other_Country": "United Arab Emirates",
+  "Company_Name": "Al Mansouri Trading LLC",
+  "Company_Registration_Number": "CN-1234567",
+  "Personal_ID_Number": "784-1990-1234567-1",
+  "Nationality": "Emirati",
+  "Gender": "Male",
+  "Outstanding_Receivables": 1500.75,
+  "Unused_Credits": 200.00,
+  "Email_Opt_Out": false
 }`;
 
 const CREDIT_NOTE_BODY = `{
@@ -320,11 +552,310 @@ const booksUrlBox = (method, path, params) => {
 };
 const ORG_PARAM = ["organization_id", "{{organization_id}}", true];
 
+// ---- Test cases (derived from the validation rules documented above) ----
+// Row format: [id, type ("P" positive / "N" negative), scenario, input / steps, expected result]
+const TC_REJECTED =
+  "Request is rejected with an error message (non-zero <code>code</code>); nothing is created in Zoho Books.";
+
+const TEST_CASES = [
+  {
+    id: "tc-auth",
+    title: "Authentication APIs",
+    apis: [
+      {
+        name: "Access Token and Refresh Token",
+        link: "ep-token-init",
+        rows: [
+          ["AUTH-01", "P", "Exchange a valid code", "Generate a code in the Self Client, then call the API with the code, <code>client_id</code> and <code>client_secret</code>.", "Response contains <code>access_token</code>, <code>refresh_token</code>, <code>api_domain</code>, <code>token_type</code> = <code>Bearer</code> and <code>expires_in</code> = <code>3600</code>."],
+          ["AUTH-02", "N", "Reuse the same code", "Call the API a second time with the code already used.", "Error response (for example <code>invalid_code</code>); no tokens are returned."],
+          ["AUTH-03", "N", "Expired code", "Wait until the code's time duration has passed, then call the API.", "Error response; no tokens are returned."],
+          ["AUTH-04", "N", "Wrong client secret", "Send an incorrect <code>client_secret</code>.", "Error response (for example <code>invalid_client</code>); no tokens are returned."],
+        ],
+      },
+      {
+        name: "Get Access Token",
+        link: "ep-token-refresh",
+        rows: [
+          ["AUTH-05", "P", "Refresh with a valid refresh token", "Call the API with the stored <code>refresh_token</code>.", "Response contains a new <code>access_token</code> and <code>expires_in</code> = <code>3600</code>; the refresh token stays valid."],
+          ["AUTH-06", "P", "Use the new token", "Call <a href=\"#ep-get-customers\">Get Customers</a> with the new access token.", "Request succeeds and returns customers."],
+          ["AUTH-07", "N", "Invalid refresh token", "Send a wrong or revoked <code>refresh_token</code>.", "Error response; no access token is returned."],
+          ["AUTH-08", "N", "Missing or expired access token", "Call an OAuth API with no token, or with a token older than one hour.", "Request is rejected as unauthorized (HTTP <code>401</code>); no data is returned."],
+        ],
+      },
+    ],
+  },
+  {
+    id: "tc-contacts",
+    title: "Customer &amp; Vendor APIs",
+    apis: [
+      {
+        name: "Get Customers",
+        link: "ep-get-customers",
+        rows: [
+          ["CUS-01", "P", "First page of customers", "<code>contact_type=customer</code>, <code>page=1</code>.", "<code>code</code> = <code>0</code>; only customer contacts are returned, with pagination information."],
+          ["CUS-02", "P", "Pagination", "Request <code>page=1</code>, then <code>page=2</code> with the same <code>per_page</code>.", "Each page returns a different set of customers; no customer appears on both pages."],
+          ["CUS-03", "P", "Page size", "Send <code>per_page=2</code>.", "At most 2 customers are returned per page."],
+          ["CUS-04", "P", "Page past the last record", "Request a <code>page</code> number beyond the final page.", "Request succeeds with an empty list of contacts."],
+          ["CUS-05", "N", "Missing organization_id", "Omit <code>organization_id</code>.", "Request is rejected with an error message; no customers are returned."],
+          ["CUS-06", "N", "Missing or expired access token", "Omit the <code>Authorization</code> header.", "Request is rejected as unauthorized (HTTP <code>401</code>)."],
+        ],
+      },
+      {
+        name: "Get Vendors",
+        link: "ep-get-vendors",
+        rows: [
+          ["VEN-01", "P", "Vendors only", "<code>contact_type=vendor</code>.", "Only vendor contacts are returned; no customer appears in the list."],
+          ["VEN-02", "P", "Pagination", "Increase <code>page</code> with <code>per_page=2</code>.", "Each page returns the next set of vendors until no records remain."],
+          ["VEN-03", "N", "Missing or expired access token", "Omit the <code>Authorization</code> header.", "Request is rejected as unauthorized (HTTP <code>401</code>)."],
+        ],
+      },
+    ],
+  },
+  {
+    id: "tc-invoices",
+    title: "Invoice APIs",
+    apis: [
+      {
+        name: "Create Invoice",
+        link: "ep-create-invoice",
+        rows: [
+          ["INV-01", "P", "Create an invoice with all fields", "Send the full example payload with two line items.", "<code>code</code> = <code>0</code>; response contains <code>invoice_id</code> and <code>invoice_number</code>; <code>mazad_user_id</code> equals the <code>mazad_user_id</code> sent and <code>mazad_asset_owner_id</code> equals <code>mazad_asset_owner</code>."],
+          ["INV-02", "P", "Create an invoice with mandatory fields only", "Send only the mandatory fields and one line item with <code>books_item_id</code>, <code>rate</code> and <code>quantity</code>.", "Invoice is created; optional fields (<code>date</code>, <code>due_date</code>, <code>notes</code>, ...) are left empty or defaulted."],
+          ["INV-03", "P", "Tax applied to one line only", "Send <code>tax_id</code> on the first line item and omit it on the second.", "In Zoho Books, tax is calculated only on the first line item; the second carries no tax."],
+          ["INV-04", "P", "Due immediately", "Send <code>payment_terms</code> = <code>0</code>.", "Invoice is created and is due immediately."],
+          ["INV-05", "P", "Stored invoice ID", "Create an invoice, then call <a href=\"#ep-get-invoice\">Get an Invoice</a> with the returned <code>invoice_id</code>.", "The retrieved invoice matches the one created (same customer, lot and line items)."],
+          ["INV-06", "N", "Unknown customer", "Send a <code>mazad_user_id</code> that does not exist in Zoho Books.", TC_REJECTED],
+          ["INV-07", "N", "Unknown asset owner", "Send a <code>mazad_asset_owner</code> that does not exist in Zoho Books.", TC_REJECTED],
+          ["INV-08", "N", "Missing mandatory field", "Omit one of <code>mazad_user_id</code>, <code>mazad_asset_owner</code>, <code>mazad_invoice_type</code>, <code>mazad_lot_number</code> or <code>mazad_auction_category</code> (test each separately).", TC_REJECTED],
+          ["INV-09", "N", "No line items", "Send an empty <code>line_items</code> array, or omit it.", TC_REJECTED],
+          ["INV-10", "N", "Line item without books_item_id", "Omit <code>books_item_id</code> from a line item.", TC_REJECTED],
+          ["INV-11", "N", "Invalid rate or quantity", "Send a negative <code>rate</code>, or a <code>quantity</code> of <code>0</code>.", TC_REJECTED],
+        ],
+      },
+      {
+        name: "Get Invoices / Get Invoices of a Customer (OAuth) / Get an Invoice",
+        link: "ep-get-invoices",
+        rows: [
+          ["INV-12", "P", "List invoices", "Call Get Invoices with <code>organization_id</code>.", "Invoices of the organization are returned."],
+          ["INV-13", "P", "Invoices of one customer (OAuth)", "Call with <code>customer_id</code> taken from Get Customers.", "Only that customer's invoices are returned."],
+          ["INV-14", "P", "Single invoice", "Call Get an Invoice with a valid <code>invoice_id</code>.", "The invoice is returned and its <code>invoice_id</code> equals the one requested."],
+          ["INV-15", "N", "Unknown invoice", "Call Get an Invoice with an <code>invoice_id</code> that does not exist.", "Request fails with a not-found style error; no invoice is returned."],
+          ["INV-16", "N", "Missing or expired access token", "Omit the <code>Authorization</code> header.", "Request is rejected as unauthorized (HTTP <code>401</code>)."],
+        ],
+      },
+      {
+        name: "Get Invoices of a Customer (Webhook)",
+        link: "ep-customer-invoices-webhook",
+        rows: [
+          ["INV-17", "P", "Fetch customer invoices by Mazad ID", "Send a valid <code>mazad_user_id</code>.", "<code>code</code> = <code>0</code>; response returns <code>invoices</code>, <code>invoice_count</code>, <code>total_amount</code> and <code>total_balance</code> for that customer."],
+          ["INV-18", "P", "Filter by status and date range", "Send <code>mazad_user_id</code> with <code>status</code> = <code>paid</code>, <code>date_start</code> and <code>date_end</code>.", "Only invoices matching the status and falling within the date range are returned."],
+          ["INV-19", "N", "Missing or unknown mazad_user_id", "Omit <code>mazad_user_id</code>, or send an ID with no matching Zoho customer.", TC_REJECTED],
+        ],
+      },
+      {
+        name: "Get Invoice PDF",
+        link: "ep-get-invoice-pdf",
+        rows: [
+          ["INV-20", "P", "Download the PDF", "Call with a valid <code>invoice_id</code> and <code>accept=pdf</code>.", "Response is a PDF file (<code>application/pdf</code>) that opens and shows the correct invoice."],
+          ["INV-21", "N", "Unknown invoice", "Call with an <code>invoice_id</code> that does not exist.", "Request fails with an error; no PDF is returned."],
+        ],
+      },
+    ],
+  },
+  {
+    id: "tc-payments",
+    title: "Payment APIs",
+    apis: [
+      {
+        name: "Create Customer Deposit",
+        link: "ep-create-deposit",
+        rows: [
+          ["DEP-01", "P", "Deposit through the payment gateway", "<code>channel</code> = <code>gateway</code>, <code>payment_mode</code> = <code>creditcard</code>, valid <code>rrn</code> and <code>amount</code>.", "<code>code</code> = <code>0</code>; a customer payment is created in Zoho Books, not applied to any invoice, and the customer's available credit increases by <code>amount</code>."],
+          ["DEP-02", "P", "Every channel maps to its account", "Create one deposit for each channel: <code>gateway</code>, <code>benefit</code>, <code>cheque</code>, <code>bank_transfer</code>, <code>fawri</code>, <code>pos</code>.", "Each deposit is recorded against the deposit account and payment mode listed in the channel mapping table."],
+          ["DEP-03", "P", "Defaults", "Omit <code>payment_mode</code>, <code>date</code> and <code>description</code>.", "Payment mode is resolved from <code>channel</code>, deposit date defaults to today, and a default description is generated."],
+          ["DEP-04", "N", "Missing channel or rrn", "Omit <code>channel</code>, then omit <code>rrn</code> (test each separately).", TC_REJECTED],
+          ["DEP-05", "N", "payment_mode does not match channel", "Send <code>channel</code> = <code>cheque</code> with <code>payment_mode</code> = <code>creditcard</code>.", TC_REJECTED],
+          ["DEP-06", "N", "Unsupported channel", "Send a <code>channel</code> that is not in the supported list (such as discontinued CrediMax).", TC_REJECTED],
+          ["DEP-07", "N", "Invalid amount", "Send <code>amount</code> of <code>0</code>, a negative number, or text.", TC_REJECTED],
+          ["DEP-08", "N", "Unknown customer", "Send a <code>mazad_user_id</code> that does not exist in Zoho Books.", TC_REJECTED],
+        ],
+      },
+      {
+        name: "Apply Payment to Invoices",
+        link: "ep-create-payment",
+        rows: [
+          ["PAY-01", "P", "Pay one invoice in full", "One entry in <code>invoices</code>; <code>amount_applied</code> equals the invoice balance and equals <code>amount</code>.", "<code>code</code> = <code>0</code>; <code>payment_id</code> and <code>payment_number</code> are returned; the invoice becomes paid."],
+          ["PAY-02", "P", "Partial payment", "<code>amount_applied</code> is lower than the invoice balance.", "Payment is created; the invoice stays open with a reduced balance."],
+          ["PAY-03", "P", "Split one payment across invoices", "Two entries in <code>invoices</code>; the two <code>amount_applied</code> values add up to <code>amount</code>.", "Payment is created and each invoice is reduced by its own <code>amount_applied</code>."],
+          ["PAY-04", "P", "RRN is recorded", "Create a payment, then open it in Zoho Books.", "The payment's reference number equals the <code>rrn</code> sent."],
+          ["PAY-05", "N", "Allocations do not equal the amount", "Make the <code>amount_applied</code> values add up to less or more than <code>amount</code>.", TC_REJECTED],
+          ["PAY-06", "N", "Applied amount above the balance", "Send an <code>amount_applied</code> larger than the invoice's outstanding balance.", TC_REJECTED],
+          ["PAY-07", "N", "Invoice of another customer", "Send an <code>invoice_id</code> that belongs to a different customer.", TC_REJECTED],
+          ["PAY-08", "N", "Invoice already paid", "Send an <code>invoice_id</code> with no outstanding balance.", TC_REJECTED],
+          ["PAY-09", "N", "Missing channel or rrn", "Omit <code>channel</code>, then omit <code>rrn</code> (test each separately).", TC_REJECTED],
+          ["PAY-10", "N", "payment_mode does not match channel", "Send <code>channel</code> = <code>gateway</code> with <code>payment_mode</code> = <code>check</code>.", TC_REJECTED],
+          ["PAY-11", "N", "No invoices", "Send an empty <code>invoices</code> array.", TC_REJECTED],
+        ],
+      },
+      {
+        name: "Apply Credit to Invoice",
+        link: "ep-apply-credit",
+        rows: [
+          ["CRD-01", "P", "Apply a deposit to an invoice", "Create a deposit, then send its <code>payment_id</code> and an <code>amount</code> up to the invoice balance.", "<code>code</code> = <code>0</code>; the invoice balance decreases by <code>amount</code> and the payment's unapplied balance decreases by the same amount."],
+          ["CRD-02", "P", "Several credits to one invoice", "Send two entries in <code>payments</code>.", "Both credits are applied; the invoice balance falls by the sum of the amounts."],
+          ["CRD-03", "N", "Amount above the available credit", "Send an <code>amount</code> larger than the payment's remaining unapplied balance.", TC_REJECTED],
+          ["CRD-04", "N", "Amount above the invoice balance", "Send an <code>amount</code> larger than the invoice's balance due.", TC_REJECTED],
+          ["CRD-05", "N", "Payment of another customer", "Use a <code>payment_id</code> that belongs to a different customer than the invoice.", TC_REJECTED],
+          ["CRD-06", "N", "No payments", "Send an empty <code>payments</code> array, or omit <code>invoice_id</code>.", TC_REJECTED],
+        ],
+      },
+      {
+        name: "Get Customer Payments",
+        link: "ep-get-customer-payments",
+        rows: [
+          ["CPM-01", "P", "List payments for a customer", "Send <code>organization_id</code>, a valid <code>customer_id</code> and <code>sort_column=unused_amount</code>.", "<code>code</code> = <code>0</code>; returns that customer's payments ordered by <code>unused_amount</code>."],
+          ["CPM-02", "P", "Check unapplied deposit balance", "Create a deposit via <a href=\"#ep-create-deposit\">Create Customer Deposit</a>, then call Get Customer Payments.", "The created deposit appears with its unapplied <code>unused_amount</code>."],
+          ["CPM-03", "N", "Missing organization_id", "Omit <code>organization_id</code>.", "Request is rejected with an error message; no payments are returned."],
+          ["CPM-04", "N", "Missing or expired access token", "Omit the <code>Authorization</code> header.", "Request is rejected as unauthorized (HTTP <code>401</code>)."],
+        ],
+      },
+      {
+        name: "Refund",
+        link: "ep-refund",
+        rows: [
+          ["REF-01", "P", "Refund part of the available credit", "Create a deposit, then refund an amount below it with a valid <code>rrn</code> and <code>refund_reference</code>.", "<code>code</code> = <code>0</code>; the refund is created and the customer's available credit decreases by <code>refund_amount</code>."],
+          ["REF-02", "P", "Refund the full credit", "<code>refund_amount</code> equals the customer's available credit.", "Refund is created; the available credit becomes <code>0</code>."],
+          ["REF-03", "P", "Specify optional refund_mode and omit date", "Send <code>refund_mode</code> = <code>bank_transfer</code> and omit <code>date</code>.", "Refund is created and dated today."],
+          ["REF-04", "N", "Refund above the available credit", "Send a <code>refund_amount</code> larger than the customer's available credit.", TC_REJECTED],
+          ["REF-05", "N", "Credit already applied", "Apply a deposit fully to an invoice, then try to refund that amount.", TC_REJECTED],
+          ["REF-06", "N", "Invalid amount", "Send <code>refund_amount</code> of <code>0</code> or a negative number.", TC_REJECTED],
+          ["REF-07", "N", "Missing required field", "Omit <code>mazad_user_id</code>, <code>rrn</code> or <code>refund_reference</code> (test each separately).", TC_REJECTED],
+        ],
+      },
+    ],
+  },
+  {
+    id: "tc-credit-notes",
+    title: "Credit Note API",
+    apis: [
+      {
+        name: "Create Credit Note",
+        link: "ep-create-credit-note",
+        rows: [
+          ["CN-01", "P", "Create a credit note against an invoice", "Valid <code>invoice_id</code> in the URL, <code>customer_id</code>, <code>date</code> and two line items.", "<code>code</code> = <code>0</code> and the message says the credit note has been created; <code>creditnote_id</code> and <code>creditnote_number</code> are returned and <code>invoice_id</code> equals the one in the URL."],
+          ["CN-02", "P", "Total matches the line items", "Use line items of 2000 and 200.", "<code>total</code> = <code>2200</code> in the response."],
+          ["CN-03", "N", "Unknown invoice_id", "Use an <code>invoice_id</code> that does not exist in the URL.", "Request fails with an error; no credit note is created."],
+          ["CN-04", "N", "Missing customer_id or date", "Omit <code>customer_id</code>, then omit <code>date</code> (test each separately).", "Request is rejected with an error; no credit note is created."],
+          ["CN-05", "N", "No line items", "Omit <code>line_items</code>.", "Request is rejected with an error; no credit note is created."],
+          ["CN-06", "N", "Missing or expired access token", "Omit the <code>Authorization</code> header.", "Request is rejected as unauthorized (HTTP <code>401</code>)."],
+        ],
+      },
+    ],
+  },
+  {
+    id: "tc-invoice-url",
+    title: "Invoice URL API",
+    apis: [
+      {
+        name: "Get Invoice View &amp; Download URL",
+        link: "ep-view-url",
+        rows: [
+          ["URL-01", "P", "Get both URLs", "Send a valid <code>invoice_id</code> in the request body.", "<code>code</code> = <code>0</code>; response contains <code>view_url</code> and <code>download_url</code>, and <code>invoice_id</code> is echoed back."],
+          ["URL-02", "P", "URLs differ only by the download flag", "Compare the two returned URLs.", "<code>download_url</code> equals <code>view_url</code> with <code>?download=true</code> appended."],
+          ["URL-03", "P", "Open the URLs", "Open <code>view_url</code> and <code>download_url</code> in a browser without signing in.", "<code>view_url</code> shows the invoice PDF in the browser; <code>download_url</code> downloads the same PDF."],
+          ["URL-04", "N", "Missing invoice_id", "Send an empty body.", TC_REJECTED],
+          ["URL-05", "N", "Unknown invoice_id", "Send an <code>invoice_id</code> that does not exist.", TC_REJECTED],
+        ],
+      },
+    ],
+  },
+  {
+    id: "tc-crm",
+    title: "Zoho CRM APIs",
+    apis: [
+      {
+        name: "Create a Contact in CRM",
+        link: "ep-crm-create-contact",
+        rows: [
+          ["CRM-01", "P", "Create a contact with all fields", "Send mandatory fields (<code>Last_Name</code>, <code>Email</code>, <code>Mazad_User_ID</code>) plus address, phone and company details.", "Request succeeds; the contact is created in Zoho CRM with matching <code>Mazad_User_ID</code> and fields."],
+          ["CRM-02", "P", "Create a contact with mandatory fields only", "Send only <code>Last_Name</code>, a unique valid <code>Email</code> and numeric <code>Mazad_User_ID</code>.", "Contact is created in Zoho CRM without requiring optional fields."],
+          ["CRM-03", "N", "Missing mandatory field", "Omit <code>Last_Name</code>, <code>Email</code> or <code>Mazad_User_ID</code> (test each separately).", "Request is rejected; no contact is created in Zoho CRM."],
+          ["CRM-04", "N", "Duplicate or invalid Email", "Send an invalid email format, or an <code>Email</code> that already exists in CRM.", "Request is rejected; duplicate or malformed contacts are not created."],
+          ["CRM-05", "N", "Invalid picklist or non-numeric Mazad_User_ID", "Send a non-digit <code>Mazad_User_ID</code>, or a <code>Salutation</code> / <code>Lead_Source</code> / <code>Status</code> not in CRM picklists.", "Request is rejected with a validation error."],
+        ],
+      },
+      {
+        name: "Edit Customer in CRM",
+        link: "ep-crm-edit-customer",
+        rows: [
+          ["CRM-06", "P", "Update customer profile and balances", "Send an existing numeric <code>Mazad_User_ID</code> along with updated <code>Status</code>, address and numeric <code>Outstanding_Receivables</code> / <code>Unused_Credits</code>.", "Request succeeds; the matching CRM contact is updated with the new values."],
+          ["CRM-07", "P", "Partial update ignores empty optional fields", "Send <code>Mazad_User_ID</code> and only the fields that changed.", "Only the supplied fields are updated; omitted or empty optional fields leave existing values intact."],
+          ["CRM-08", "N", "Unknown or missing Mazad_User_ID", "Omit <code>Mazad_User_ID</code>, or send one not linked to any CRM contact.", "Request fails; no CRM record is modified."],
+          ["CRM-09", "N", "Blank Last_Name or invalid Email", "Send <code>Last_Name</code> = <code>\"\"</code>, or a malformed <code>Email</code>.", "Request is rejected; invalid core fields are not saved."],
+          ["CRM-10", "N", "Invalid picklist or non-numeric currency", "Send an unknown <code>Status</code>, or non-numeric text for <code>Outstanding_Receivables</code> / <code>Unused_Credits</code>.", "Request is rejected with a validation error."],
+        ],
+      },
+    ],
+  },
+];
+
+const TC_END_TO_END = [
+  ["E2E-01", "Invoice paid by payment", "1. <a href=\"#ep-create-invoice\">Create Invoice</a> and store <code>invoice_id</code>.<br>2. <a href=\"#ep-create-payment\">Apply Payment to Invoices</a> for the full balance.<br>3. <a href=\"#ep-get-invoice\">Get an Invoice</a>.", "The invoice shows as paid with a balance of <code>0</code>."],
+  ["E2E-02", "Deposit used against an invoice", "1. <a href=\"#ep-create-deposit\">Create Customer Deposit</a> and store <code>payment_id</code>.<br>2. <a href=\"#ep-create-invoice\">Create Invoice</a>.<br>3. <a href=\"#ep-apply-credit\">Apply Credit to Invoice</a> using the deposit.<br>4. <a href=\"#ep-get-invoice\">Get an Invoice</a>.", "The invoice balance is reduced by the credit applied; the deposit's unapplied balance is reduced by the same amount."],
+  ["E2E-03", "Deposit refunded", "1. <a href=\"#ep-create-deposit\">Create Customer Deposit</a>.<br>2. <a href=\"#ep-refund\">Refund</a> the full amount.", "The refund is created and the customer's available credit returns to <code>0</code>."],
+  ["E2E-04", "Credit note and invoice link", "1. <a href=\"#ep-create-invoice\">Create Invoice</a>.<br>2. <a href=\"#ep-create-credit-note\">Create Credit Note</a> against it.<br>3. <a href=\"#ep-view-url\">Get Invoice View &amp; Download URL</a>.", "The credit note references the invoice, and both URLs open the invoice PDF."],
+  ["E2E-05", "CRM contact lifecycle", "1. <a href=\"#ep-crm-create-contact\">Create a Contact in CRM</a> with a unique <code>Mazad_User_ID</code>.<br>2. <a href=\"#ep-crm-edit-customer\">Edit Customer in CRM</a> using the same <code>Mazad_User_ID</code> to update <code>Status</code> and balances.", "The contact is created and subsequently updated in Zoho CRM."],
+];
+
+const tcTypeBadge = (t) =>
+  t === "P"
+    ? `<span class="tc-type pos">Positive</span>`
+    : `<span class="tc-type neg">Negative</span>`;
+
+const tcTable = (rows) =>
+  `<div class="tbl-wrap reveal tc-wrap"><table class="tc-table"><thead><tr><th>ID</th><th>Type</th><th>Scenario</th><th>Input / steps</th><th>Expected result</th><th>Result</th></tr></thead><tbody>${rows
+    .map(
+      ([id, type, scenario, input, expected]) =>
+        `<tr><td class="tc-id"><code>${id}</code></td><td>${tcTypeBadge(type)}</td><td>${scenario}</td><td>${input}</td><td>${expected}</td><td class="tc-result">&#9744; Pass<br>&#9744; Fail</td></tr>`,
+    )
+    .join("")}</tbody></table></div>`;
+
+const tcGroup = (group) => `
+          <section class="chunk" id="${group.id}" data-title="Test Cases: ${group.title}" data-group="Test Cases" data-spy="${group.id}">
+            <h3 class="tc-group reveal">${group.title}<a class="anchor" href="#${group.id}" aria-label="Link">#</a></h3>
+            ${group.apis
+              .map(
+                (api) =>
+                  `<h4 class="mini reveal"><a href="#${api.link}">${api.name}</a></h4>${tcTable(api.rows)}`,
+              )
+              .join("")}
+          </section>`;
+
+const tcEndToEnd = `
+          <section class="chunk" id="tc-end-to-end" data-title="Test Cases: End-to-end scenarios" data-group="Test Cases" data-spy="tc-end-to-end">
+            <h3 class="tc-group reveal">End-to-end scenarios<a class="anchor" href="#tc-end-to-end" aria-label="Link">#</a></h3>
+            <p class="reveal">These scenarios chain several APIs together, following the <a href="#flow">recommended integration flow</a>.</p>
+            <div class="tbl-wrap reveal tc-wrap"><table class="tc-table"><thead><tr><th>ID</th><th>Scenario</th><th>Steps</th><th>Expected result</th><th>Result</th></tr></thead><tbody>${TC_END_TO_END.map(
+              ([id, scenario, steps, expected]) =>
+                `<tr><td class="tc-id"><code>${id}</code></td><td>${scenario}</td><td>${steps}</td><td>${expected}</td><td class="tc-result">&#9744; Pass<br>&#9744; Fail</td></tr>`,
+            ).join("")}</tbody></table></div>
+          </section>`;
+
+const TC_TOTAL =
+  TEST_CASES.reduce(
+    (n, g) => n + g.apis.reduce((m, a) => m + a.rows.length, 0),
+    0,
+  ) + TC_END_TO_END.length;
+
+const tcNav = [...TEST_CASES, { id: "tc-end-to-end", title: "End-to-end scenarios" }]
+  .map((g) => `<a href="#${g.id}">${g.title}</a>`)
+  .join("");
+
 const documentationMarkup = `
     <div id="progress"></div>
     <header class="header">
       <button class="icon-btn" id="menuBtn" aria-label="Open navigation"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
-      <a class="brand" href="#top"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 13-8.4 8.4a2 2 0 0 1-2.8-2.8L11 10.2" /><path d="m16 16 6-6" /><path d="m8 8 6-6" /><path d="m9 7 8 8" /><path d="m21 11-8-8" /></svg></span><span class="brand-text"><b>MAZAD</b><small>Zoho Books API</small></span></a>
+      <a class="brand" href="#top"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 13-8.4 8.4a2 2 0 0 1-2.8-2.8L11 10.2" /><path d="m16 16 6-6" /><path d="m8 8 6-6" /><path d="m9 7 8 8" /><path d="m21 11-8-8" /></svg></span><span class="brand-text"><b>MAZAD</b><small>Zoho Books &amp; CRM API</small></span></a>
       <span class="header-spacer"></span>
       <button class="search-trigger" id="searchBtn" aria-label="Search documentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></svg><span class="t">Search documentation…</span><kbd><span class="mod-key">Ctrl</span> K</kbd></button>
       <span class="pill sandbox">Sandbox</span><span class="pill ver">v1.0</span>
@@ -337,73 +868,88 @@ const documentationMarkup = `
         <nav class="nav" aria-label="Documentation">
           <div class="nav-group"><p class="nav-title">Introduction</p><a href="#top">Welcome</a><a href="#overview">Overview</a><a href="#capabilities">API Capabilities</a></div>
           <div class="nav-group"><p class="nav-title">Getting Started</p><a href="#credentials">Credentials</a><a href="#get-client-credentials">Self Client &amp; Tokens</a><a href="#conventions">Request Conventions</a></div>
+          <div class="nav-suite books">Zoho Books APIs</div>
           <div class="nav-group"><p class="nav-title">Authentication</p><a href="#ep-token-init"><span class="m POST">POST</span>Access &amp; Refresh Token</a><a href="#ep-token-refresh"><span class="m POST">POST</span>Get Access Token</a></div>
           <div class="nav-group"><p class="nav-title">Customers &amp; Vendors</p><a href="#ep-get-customers"><span class="m GET">GET</span>Get Customers</a><a href="#ep-get-vendors"><span class="m GET">GET</span>Get Vendors</a></div>
-          <div class="nav-group"><p class="nav-title">Invoices</p><a href="#ep-get-invoices"><span class="m GET">GET</span>Get Invoices</a><a href="#ep-customer-invoices"><span class="m GET">GET</span>Customer Invoices</a><a href="#ep-get-invoice"><span class="m GET">GET</span>Get Invoice</a><a href="#ep-create-invoice"><span class="m POST">POST</span>Create Invoice</a><a href="#ep-get-invoice-pdf"><span class="m GET">GET</span>Get Invoice PDF</a></div>
-          <div class="nav-group"><p class="nav-title">Payments</p><a href="#ep-create-deposit"><span class="m POST">POST</span>Create Customer Deposit</a><a href="#ep-create-payment"><span class="m POST">POST</span>Apply Payment to Invoices</a><a href="#ep-apply-credit"><span class="m POST">POST</span>Apply Credit to Invoice</a><a href="#ep-refund"><span class="m POST">POST</span>Refund</a></div>
+          <div class="nav-group"><p class="nav-title">Invoices</p><a href="#ep-get-invoices"><span class="m GET">GET</span>Get Invoices</a><a href="#ep-customer-invoices"><span class="m GET">GET</span>Customer Invoices (OAuth)</a><a href="#ep-customer-invoices-webhook"><span class="m GET">GET</span>Customer Invoices (Webhook)</a><a href="#ep-get-invoice"><span class="m GET">GET</span>Get Invoice</a><a href="#ep-create-invoice"><span class="m POST">POST</span>Create Invoice</a><a href="#ep-get-invoice-pdf"><span class="m GET">GET</span>Get Invoice PDF</a></div>
+          <div class="nav-group"><p class="nav-title">Payments</p><a href="#ep-create-deposit"><span class="m POST">POST</span>Create Customer Deposit</a><a href="#ep-create-payment"><span class="m POST">POST</span>Apply Payment to Invoices</a><a href="#ep-apply-credit"><span class="m POST">POST</span>Apply Credit to Invoice</a><a href="#ep-get-customer-payments"><span class="m GET">GET</span>Get Customer Payments</a><a href="#ep-refund"><span class="m POST">POST</span>Refund</a></div>
           <div class="nav-group"><p class="nav-title">Credit Notes</p><a href="#ep-create-credit-note"><span class="m POST">POST</span>Create Credit Note</a></div>
           <div class="nav-group"><p class="nav-title">Invoice URLs</p><a href="#ep-view-url"><span class="m GET">GET</span>Get Invoice View &amp; Download URL</a></div>
+          <div class="nav-suite crm">Zoho CRM APIs</div>
+          <div class="nav-group"><p class="nav-title">CRM Contacts</p><a href="#crm">Zoho CRM Overview</a><a href="#ep-crm-create-contact"><span class="m POST">POST</span>Create a Contact in CRM</a><a href="#ep-crm-edit-customer"><span class="m POST">POST</span>Edit Customer in CRM</a></div>
+          <div class="nav-suite">Guides &amp; QA</div>
           <div class="nav-group"><p class="nav-title">Integration Guide</p><a href="#flow">Integration Flow</a><a href="#rules">Key Rules</a><a href="#quick-reference">Quick Reference</a></div>
+          <div class="nav-group"><p class="nav-title">Test Cases</p><a href="#test-cases">Overview</a>${tcNav}</div>
         </nav>
       </aside>
       <main>
         <div class="content">
           <header class="hero" id="top" data-spy="top" data-title="Welcome" data-group="Introduction">
             <div class="hero-eyebrow">Client API Documentation</div>
-            <h1>Zoho Books API Integration</h1>
-            <p>Integrate <b>Mazad</b> with Zoho Books: retrieve customers and vendors, create invoices and payments, issue credit notes, and generate invoice view links using Zoho Books API v3.</p>
-            <div class="hero-actions"><a class="btn primary" href="#credentials">Credentials</a><a class="btn ghost" href="#flow">Integration flow</a><a class="btn ghost" href="#quick-reference">Quick reference</a><a class="btn ghost" href="https://documenter.getpostman.com/view/49514057/2sBYHVue2c" target="_blank" rel="noopener noreferrer">Postman collection &nearr;</a></div>
+            <h1>Zoho Books &amp; CRM API Integration</h1>
+            <p>Integrate <b>Mazad</b> with Zoho Books and Zoho CRM: manage CRM contacts, retrieve customers and vendors, create invoices and payments, issue credit notes, and generate invoice view links.</p>
+            <div class="hero-actions"><a class="btn primary" href="#zoho-books">Zoho Books APIs</a><a class="btn ghost" href="#zoho-crm">Zoho CRM APIs</a><a class="btn ghost" href="#credentials">Credentials</a><a class="btn ghost" href="#quick-reference">Quick reference</a><a class="btn ghost" href="https://documenter.getpostman.com/view/49514057/2sBYHVue2c" target="_blank" rel="noopener noreferrer">Postman collection &nearr;</a></div>
             <dl class="hero-meta">
               <div><dt>Version</dt><dd>1.0</dd></div>
               <div><dt>Published</dt><dd>October 2026</dd></div>
-              <div><dt>API</dt><dd>Zoho Books v3</dd></div>
-              <div><dt>Authentication</dt><dd>OAuth 2.0</dd></div>
+              <div><dt>APIs</dt><dd>Books v3 &amp; CRM v7</dd></div>
+              <div><dt>Authentication</dt><dd>OAuth 2.0 &amp; API Keys</dd></div>
               <div><dt>Environment</dt><dd>Sandbox</dd></div>
             </dl>
           </header>
 
           <section class="chunk" id="overview" data-title="Overview" data-group="Introduction" data-spy="overview">
             ${sec("01", "Overview", "overview")}
-            <p class="lead reveal">This document describes the APIs provided for integrating Mazad with Zoho Books. The collection supports customer and vendor retrieval, invoice operations, invoice PDF download, customer deposits, payments, application of existing credits to invoices, credit notes, and generation of an invoice download URL.</p>
-            <p class="reveal">The API requests use Zoho Books API v3 and the Zoho Accounts OAuth token endpoints. Some business operations such as invoice creation, customer deposits, payment creation, credit application, and invoice URL generation are exposed through Zoho Books <b>Incoming Webhooks</b>; for the client integration, these are documented as the corresponding business APIs. The complete Postman collection is published at <a href="https://documenter.getpostman.com/view/49514057/2sBYHVue2c" target="_blank" rel="noopener noreferrer">Postman documentation</a> and is kept up to date with these APIs.</p>
-            ${callout("warn", "Environment", `The Organization ID documented in this guide (<code>${ORG_ID}</code>) belongs to the Zoho Books <b>Sandbox</b> environment.`)}
+            <p class="lead reveal">This document describes the APIs provided for integrating Mazad with <b>Zoho Books</b> and <b>Zoho CRM</b>. It covers accounting workflows (customers, vendors, invoices, deposits, payments, credits, refunds, credit notes, and hosted invoice PDFs) as well as CRM contact onboarding and profile updates.</p>
+            <p class="reveal">The endpoints are organized into two dedicated sections: <a href="#zoho-books"><b>Zoho Books APIs</b></a> (using Zoho Books API v3, Zoho Accounts OAuth 2.0, and Zoho Books Incoming Webhooks) and <a href="#zoho-crm"><b>Zoho CRM APIs</b></a> (using Zoho CRM v7 custom functions authenticated via <code>zapikey</code>). The Postman collection is published at <a href="https://documenter.getpostman.com/view/49514057/2sBYHVue2c" target="_blank" rel="noopener noreferrer">Postman documentation</a>.</p>
+            ${callout("warn", "Environment", `The Organization ID (<code>${ORG_ID}</code>) and CRM function endpoints (<code>sandbox.zohoapis.com</code>) documented in this guide belong to the <b>Sandbox</b> environment.`)}
           </section>
 
           <section class="chunk" id="capabilities" data-title="API Capabilities" data-group="Introduction" data-spy="capabilities">
             <h3 class="sub reveal">1.1 API Capabilities<a class="anchor" href="#capabilities">#</a></h3>
-            <p class="reveal">The APIs are grouped into six categories: <b>Authentication</b>, <b>Customers &amp; Vendors</b>, <b>Invoices</b>, <b>Payments</b>, <b>Credit Notes</b> and <b>Invoice URLs</b>. Each card below links to the full reference for that API.</p>
+            <p class="reveal">The APIs are split cleanly between <b>Zoho Books</b> (accounting &amp; billing) and <b>Zoho CRM</b> (contact management). Each card below links to the full reference for that API.</p>
+            <h4 class="mini reveal">Zoho Books APIs</h4>
             <div class="cap-grid">
               ${capCard("#ep-token-init", "Authentication", "POST", "Access Token and Refresh Token", "Initialize OAuth credentials using an authorization code.")}
               ${capCard("#ep-token-refresh", "Authentication", "POST", "Get Access Token", "Generate a fresh access token using the configured refresh token.")}
               ${capCard("#ep-get-customers", "Customers &amp; Vendors", "GET", "Get Customers", "Retrieve customer contacts from Zoho Books.")}
               ${capCard("#ep-get-vendors", "Customers &amp; Vendors", "GET", "Get Vendors", "Retrieve vendor contacts from Zoho Books.")}
               ${capCard("#ep-get-invoices", "Invoices", "GET", "Get Invoices", "Retrieve invoices from Zoho Books.")}
-              ${capCard("#ep-customer-invoices", "Invoices", "GET", "Get Customer Invoices", "Retrieve invoices belonging to a specific customer.")}
+              ${capCard("#ep-customer-invoices", "Invoices", "GET", "Get Customer Invoices (OAuth)", "Retrieve invoices by Zoho customer_id using OAuth.")}
+              ${capCard("#ep-customer-invoices-webhook", "Invoices", "GET", "Get Customer Invoices (Webhook)", "Retrieve invoices and balance totals by mazad_user_id.")}
               ${capCard("#ep-get-invoice", "Invoices", "GET", "Get Invoice", "Retrieve one invoice using its invoice ID.")}
               ${capCard("#ep-create-invoice", "Invoices", "POST", "Create Invoice", "Create an invoice based on Mazad information.")}
               ${capCard("#ep-get-invoice-pdf", "Invoices", "GET", "Get Invoice PDF", "Download an invoice as a PDF file.")}
               ${capCard("#ep-create-deposit", "Payments", "POST", "Create Customer Deposit", "Record an advance customer deposit received through a payment channel.")}
               ${capCard("#ep-create-payment", "Payments", "POST", "Apply Payment to Invoices", "Create a payment and apply it across one or more invoices.")}
               ${capCard("#ep-apply-credit", "Payments", "POST", "Apply Credit to Invoice", "Apply an existing customer payment/credit to an invoice.")}
+              ${capCard("#ep-get-customer-payments", "Payments", "GET", "Get Customer Payments", "Retrieve customer payments sorted by unused_amount.")}
               ${capCard("#ep-refund", "Payments", "POST", "Refund", "Refund an amount from the customer's available credit.")}
               ${capCard("#ep-create-credit-note", "Credit Notes", "POST", "Create Credit Note", "Create a credit note against an invoice.")}
               ${capCard("#ep-view-url", "Invoice URLs", "GET", "Get Invoice View &amp; Download URL", "Generate a hosted view URL and a direct download URL for an invoice PDF.")}
+            </div>
+            <h4 class="mini reveal">Zoho CRM APIs</h4>
+            <div class="cap-grid">
+              ${capCard("#ep-crm-create-contact", "Zoho CRM · Contacts", "POST", "Create a Contact in CRM", "Create a new contact record in Zoho CRM mapped to a Mazad_User_ID.")}
+              ${capCard("#ep-crm-edit-customer", "Zoho CRM · Contacts", "POST", "Edit Customer in CRM", "Update an existing CRM contact's profile, status, or balances by Mazad_User_ID.")}
             </div>
           </section>
 
           <section class="chunk" id="credentials" data-title="Integration Configuration &amp; Credentials" data-group="Getting Started" data-spy="credentials">
             ${sec("02", "Integration Configuration", "credentials")}
-            <p class="reveal">The following configuration values are used by the integration. The Organization ID is the Zoho Books Sandbox organization used for this integration.</p>
-            <div class="env-banner reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><div><b>Credentials</b><span>Sandbox values for this integration. Treat the Refresh Token and Client Secret as confidential.</span></div></div>
+            <p class="reveal">The following configuration values are used across the Zoho Books and Zoho CRM Sandbox integrations.</p>
+            <div class="env-banner reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg><div><b>Credentials</b><span>Sandbox values for this integration. Treat the Refresh Token, Client Secret and ZAPI Key as confidential.</span></div></div>
             <div class="cred-grid">
               ${credCard("Organization ID", "Zoho Books Sandbox organization ID.", ORG_ID)}
-              ${credCard("Refresh Token", "Used to obtain a fresh access token.", REFRESH_TOKEN, true)}
+              ${credCard("Refresh Token", "Used to obtain a fresh Zoho Books access token.", REFRESH_TOKEN, true)}
               ${credCard("Client ID", "OAuth client identifier.", CLIENT_ID)}
               ${credCard("Client Secret", "OAuth client secret.", CLIENT_SECRET, true)}
               ${credCard("Redirect URI", "Configured OAuth redirect URI.", REDIRECT_URI)}
               ${credCard("Grant Type", "Used by the refresh-token access-token request.", "refresh_token")}
+              ${credCard("CRM Base URL", "Zoho CRM v7 Sandbox functions endpoint base.", CRM_FUNCTION_BASE)}
+              ${credCard("CRM ZAPI Key", "API key (zapikey) used by Zoho CRM function requests.", CRM_ZAPI_KEY, true)}
             </div>
-            ${callout("info", "Access Token", `The access token is the active token used in authenticated Zoho Books API requests. Requests use the header format: <code>Authorization: Zoho-oauthtoken {{access token}}</code>.`)}
+            ${callout("info", "Access Token", `The access token is the active token used in authenticated Zoho Books OAuth API requests. Requests use the header format: <code>Authorization: Zoho-oauthtoken {{access token}}</code>.`)}
           </section>
 
           <section class="chunk" id="get-client-credentials" data-title="How to Get the Client ID, Client Secret, Code and Tokens (Self Client)" data-group="Getting Started" data-spy="get-client-credentials">
@@ -424,12 +970,13 @@ const documentationMarkup = `
             <p class="reveal">Scopes decide which Zoho Books APIs the tokens may call. Zoho Books scopes use the format <code>ZohoBooks.&lt;module&gt;.&lt;OPERATION&gt;</code>. Separate several scopes with a comma and no spaces. The scopes needed for the OAuth-authenticated APIs in this documentation are:</p>
             <div class="tbl-wrap reveal"><table><thead><tr><th>API</th><th>Scope</th></tr></thead><tbody>
               <tr><td>Get Customers, Get Vendors</td><td><code>ZohoBooks.contacts.READ</code></td></tr>
-              <tr><td>Get Invoices, Get Customer Invoices, Get Invoice, Get Invoice PDF</td><td><code>ZohoBooks.invoices.READ</code></td></tr>
+              <tr><td>Get Invoices, Get Customer Invoices (OAuth), Get Invoice, Get Invoice PDF</td><td><code>ZohoBooks.invoices.READ</code></td></tr>
+              <tr><td>Get Customer Payments</td><td><code>ZohoBooks.customerpayments.READ</code></td></tr>
               <tr><td>Create Credit Note</td><td><code>ZohoBooks.creditnotes.CREATE</code></td></tr>
             </tbody></table></div>
-            <div class="url-box reveal"><div class="url-top"><span class="grow">Scope value to paste</span>${copyBtn("ZohoBooks.contacts.READ,ZohoBooks.invoices.READ,ZohoBooks.creditnotes.CREATE", "Copy", "Copy scopes")}</div><div class="url"><span class="v">ZohoBooks.contacts.READ,ZohoBooks.invoices.READ,ZohoBooks.creditnotes.CREATE</span></div></div>
+            <div class="url-box reveal"><div class="url-top"><span class="grow">Scope value to paste</span>${copyBtn("ZohoBooks.contacts.READ,ZohoBooks.invoices.READ,ZohoBooks.customerpayments.READ,ZohoBooks.creditnotes.CREATE", "Copy", "Copy scopes")}</div><div class="url"><span class="v">ZohoBooks.contacts.READ,ZohoBooks.invoices.READ,ZohoBooks.customerpayments.READ,ZohoBooks.creditnotes.CREATE</span></div></div>
             <div class="url-box reveal"><div class="url-top"><span class="grow">Or, for full access</span>${copyBtn("ZohoBooks.fullaccess.all", "Copy", "Copy scope")}</div><div class="url"><span class="v">ZohoBooks.fullaccess.all</span></div></div>
-            ${callout("info", "Webhook-based APIs", `Create Invoice, Create Customer Deposit, Apply Payment to Invoices, Apply Credit to Invoice and Get Invoice View &amp; Download URL are called with the API key in the URL (<code>encapiKey</code>), so they do not use these OAuth scopes. <code>ZohoBooks.fullaccess.all</code> is the simplest choice for the Sandbox; use the specific scopes above when you want to limit access.`)}
+            ${callout("info", "Webhook &amp; CRM function APIs", `Zoho Books Incoming Webhooks use <code>encapiKey</code> in the URL, and Zoho CRM v7 functions use <code>zapikey</code> in the URL, so neither relies on these OAuth scopes. <code>ZohoBooks.fullaccess.all</code> is the simplest choice for the Sandbox; use the specific scopes above when you want to limit access.`)}
             <h4 class="mini reveal" id="get-client-code">Generate the code</h4>
             <p class="reveal">In the Self Client, open the <b>Generate Code</b> tab and fill in the fields below, then click <b>Create</b>. The console displays the code; copy it immediately.</p>
             ${paramTable(
@@ -438,7 +985,7 @@ const documentationMarkup = `
                 pRow(
                   "Scope",
                   true,
-                  "The scopes from the table above, comma separated. For example <code>ZohoBooks.contacts.READ,ZohoBooks.invoices.READ,ZohoBooks.creditnotes.CREATE</code>.",
+                  "The scopes from the table above, comma separated. For example <code>ZohoBooks.contacts.READ,ZohoBooks.invoices.READ,ZohoBooks.customerpayments.READ,ZohoBooks.creditnotes.CREATE</code>.",
                 ),
                 pRow(
                   "Time Duration",
@@ -465,19 +1012,21 @@ const documentationMarkup = `
               ${rRow("expires_in", "Access token lifetime in seconds.")}
             </tbody></table></div>
             ${callout("warn", "Keep the secrets confidential", "Do not share the Client Secret or the refresh token publicly or commit them to source control. Anyone holding them can obtain access tokens for the organization.")}
-            ${callout("ok", "Next step", `Use <a href="#ep-token-refresh">Get Access Token</a> with the stored refresh token to generate access tokens, then call the Zoho Books APIs in the sections that follow.`)}
+            ${callout("ok", "Next step", `Use <a href="#ep-token-refresh">Get Access Token</a> with the stored refresh token to generate access tokens, then call the Zoho Books and Zoho CRM APIs in the sections that follow.`)}
           </section>
 
           <section class="chunk" id="conventions" data-title="General Request Conventions" data-group="Getting Started" data-spy="conventions">
             ${sec("03", "General Request Conventions", "conventions")}
             <div class="tbl-wrap reveal"><table><thead><tr><th>Item</th><th>Description</th></tr></thead><tbody>
-              <tr><td>Authentication header</td><td>Authenticated Zoho Books requests use <code>Authorization: Zoho-oauthtoken {{access token}}</code>. Webhook-based APIs authenticate with the <code>encapiKey</code> in the URL instead.</td></tr>
-              <tr><td>Content-Type</td><td>JSON POST requests use <code>application/json</code>. The OAuth token requests use the Content-Type value configured in the Postman collection.</td></tr>
-              <tr><td>Organization ID</td><td>The Zoho Books Sandbox organization ID is <code>${ORG_ID}</code>. It is used as the <code>organization_id</code> query parameter where applicable.</td></tr>
-              <tr><td>IDs</td><td>Customer IDs, invoice IDs, credit note IDs, tax IDs, and other Zoho IDs should be stored and passed exactly as returned by the APIs.</td></tr>
-              <tr><td>Dates</td><td>The request examples use <code>YYYY-MM-DD</code> format.</td></tr>
+              <tr><td>Authentication</td><td>Standard Zoho Books requests use <code>Authorization: Zoho-oauthtoken {{access token}}</code>. Zoho Books Incoming Webhooks authenticate with <code>encapiKey</code> in the URL, and Zoho CRM v7 custom functions authenticate with <code>zapikey</code> in the URL.</td></tr>
+              <tr><td>Content-Type</td><td>JSON requests use <code>application/json</code>. The OAuth token requests use the Content-Type value configured in the Postman collection.</td></tr>
+              <tr><td>Organization ID</td><td>The Zoho Books Sandbox organization ID is <code>${ORG_ID}</code>. It is used as the <code>organization_id</code> query parameter on Zoho Books v3 OAuth requests.</td></tr>
+              <tr><td>IDs</td><td>Customer IDs, invoice IDs, payment IDs, credit note IDs, tax IDs, and <code>Mazad_User_ID</code> values should be stored and passed exactly as documented or returned by the APIs.</td></tr>
+              <tr><td>Dates</td><td>Zoho Books request examples use <code>YYYY-MM-DD</code> format (also used for <code>Date_of_Birth</code> in Zoho CRM).</td></tr>
             </tbody></table></div>
           </section>
+
+          ${suiteBanner("zoho-books", "books", "Part I · Zoho Books", "Zoho Books APIs", "OAuth 2.0 and Incoming Webhook endpoints for authentication, contacts, invoices, payments, credit notes, and hosted invoice PDFs.", "Zoho Books v3")}
 
           <section class="chunk" id="authentication" data-title="Authentication APIs" data-group="Authentication APIs" data-spy="authentication">
             ${sec("04", "Authentication APIs", "authentication")}
@@ -607,9 +1156,9 @@ const documentationMarkup = `
             ${paramTable(["Parameter", "Required", "Description"], [pRow("organization_id", true, "Zoho Books Sandbox organization ID.")])}
           </article>
 
-          <article class="chunk endpoint" id="ep-customer-invoices" data-title="Get Invoices of a Customer" data-group="Invoice APIs" data-method="GET" data-spy="ep-customer-invoices">
-            ${epHead("ep-customer-invoices", "GET", "Get Invoices of a Customer", "6.2")}
-            <p class="reveal">Retrieves invoices belonging to a specific customer. The <code>customer_id</code> must be supplied dynamically by the client.</p>
+          <article class="chunk endpoint" id="ep-customer-invoices" data-title="Get Invoices of a Customer (OAuth)" data-group="Invoice APIs" data-method="GET" data-spy="ep-customer-invoices">
+            ${epHead("ep-customer-invoices", "GET", "Get Invoices of a Customer (OAuth)", "6.2")}
+            <p class="reveal">Retrieves invoices belonging to a specific customer via the standard Zoho Books v3 API. The Zoho Books <code>customer_id</code> must be supplied dynamically by the client.</p>
             ${booksUrlBox("GET", "invoices", [ORG_PARAM, ["customer_id", "{CUSTOMER_ID}", true]])}
             <div class="meta-chips reveal">${authChip}</div>
             ${paramTable(
@@ -629,8 +1178,55 @@ const documentationMarkup = `
             )}
           </article>
 
+          <article class="chunk endpoint" id="ep-customer-invoices-webhook" data-title="Get Invoices of a Customer (Webhook)" data-group="Invoice APIs" data-method="GET" data-spy="ep-customer-invoices-webhook">
+            ${epHead("ep-customer-invoices-webhook", "GET", "Get Invoices of a Customer (Webhook)", "6.3")}
+            <p class="reveal">Retrieves a customer's invoices and balance totals using their <code>mazad_user_id</code> via the Zoho Books Incoming Webhook, with optional filters for invoice status and date range.</p>
+            ${webhookUrlBox("GET", WH_GET_ALL_INVOICES)}
+            <div class="meta-chips reveal"><span class="chip">Method <b>GET with a JSON body</b></span><span class="chip">Content-Type <b>application/json</b></span><span class="chip">Auth <b>API key in URL (encapiKey)</b></span></div>
+            <h4 class="mini reveal">Request body</h4>
+            ${codeBlock("get-customer-invoices.json", "REQUEST", GET_CUSTOMER_INVOICES_WH_BODY)}
+            ${callout("warn", "GET request with a JSON body", "Like <a href=\"#ep-view-url\">Get Invoice View &amp; Download URL</a>, this webhook uses the <b>GET</b> method with a JSON request body. Use an HTTP client that preserves the body on GET requests (such as Postman, cURL with <code>--data</code>, or a server-side client configured to allow GET bodies).")}
+            <h4 class="mini reveal">Request fields</h4>
+            ${paramTable(
+              ["Field", "Required", "Description"],
+              [
+                pRow(
+                  "mazad_user_id",
+                  true,
+                  "Mazad customer ID. Must match an existing customer in Zoho Books.",
+                ),
+                pRow(
+                  "status",
+                  false,
+                  "Filter invoices by status, for example <code>paid</code>, <code>overdue</code>, or <code>sent</code>.",
+                ),
+                pRow(
+                  "date_start",
+                  false,
+                  "Start date filter in <code>YYYY-MM-DD</code> format (fetch invoices from this date).",
+                ),
+                pRow(
+                  "date_end",
+                  false,
+                  "End date filter in <code>YYYY-MM-DD</code> format (fetch invoices up to this date).",
+                ),
+              ],
+            )}
+            <h4 class="mini reveal">Response</h4>
+            ${codeBlock("6.3.1 Successful Response", "SUCCESS", GET_CUSTOMER_INVOICES_WH_RESPONSE)}
+            <div class="tbl-wrap reveal"><table><thead><tr><th>Response Field</th><th>Description</th></tr></thead><tbody>
+              ${rRow("response.zoho_customer_id", "Mapped Zoho Books customer ID.")}
+              ${rRow("response.mazad_user_id", "Mazad customer ID supplied in the request.")}
+              ${rRow("response.mazad_user_name", "Customer display name in Zoho Books.")}
+              ${rRow("response.invoice_count", "Number of matching invoices returned.")}
+              ${rRow("response.total_amount", "Sum of invoice totals across the returned records.")}
+              ${rRow("response.total_balance", "Total outstanding balance across the returned records.")}
+              ${rRow("response.invoices[]", "Array of invoice summaries (<code>invoice_id</code>, <code>invoice_number</code>, <code>date</code>, <code>due_date</code>, <code>total</code>, <code>balance</code>, <code>currency_code</code>, <code>status</code>).")}
+            </tbody></table></div>
+          </article>
+
           <article class="chunk endpoint" id="ep-get-invoice" data-title="Get an Invoice" data-group="Invoice APIs" data-method="GET" data-spy="ep-get-invoice">
-            ${epHead("ep-get-invoice", "GET", "Get an Invoice", "6.3")}
+            ${epHead("ep-get-invoice", "GET", "Get an Invoice", "6.4")}
             <p class="reveal">Retrieves a specific invoice using its Zoho Books invoice ID.</p>
             ${booksUrlBox("GET", "invoices/{INVOICE_ID}", [ORG_PARAM])}
             <div class="meta-chips reveal">${authChip}</div>
@@ -652,7 +1248,7 @@ const documentationMarkup = `
           </article>
 
           <article class="chunk endpoint" id="ep-create-invoice" data-title="Create Invoice" data-group="Invoice APIs" data-method="POST" data-spy="ep-create-invoice">
-            ${epHead("ep-create-invoice", "POST", "Create Invoice", "6.4")}
+            ${epHead("ep-create-invoice", "POST", "Create Invoice", "6.5")}
             <p class="reveal">Creates an invoice in Zoho Books based on the information provided by Mazad.</p>
             ${webhookUrlBox("POST", WH_CREATE_INVOICE)}
             <div class="meta-chips reveal"><span class="chip">Content-Type <b>application/json</b></span><span class="chip">Auth <b>API key in URL (encapiKey)</b></span></div>
@@ -670,7 +1266,7 @@ const documentationMarkup = `
                 pRow(
                   "mazad_asset_owner",
                   true,
-                  "The asset (lot) owner's ID as stored in Mazad's database. It must correspond to an existing customer in Zoho Books. Returned in the response as <code>client_asset_owner_id</code>.",
+                  "The asset (lot) owner's ID as stored in Mazad's database. It must correspond to an existing customer in Zoho Books. Returned in the response as <code>mazad_asset_owner_id</code>.",
                 ),
                 pRow(
                   "mazad_invoice_type",
@@ -770,22 +1366,24 @@ const documentationMarkup = `
             ${callout("info", "Tax ID", "If <code>tax_id</code> is provided for a line item, the specified tax is applied only to that item. A line item that omits <code>tax_id</code> &mdash; such as the second item in the example above &mdash; carries no tax. The required Tax ID can be obtained from Zoho Books &rarr; Settings &rarr; Taxes by searching for the relevant tax.")}
             ${callout("ok", "Store the Invoice ID", "After a successful invoice creation, Mazad must store the returned <code>invoice_id</code> in its own database against the corresponding customer/transaction. This ID is required for future invoice-related operations such as retrieving the invoice, generating the invoice download URL, applying payments or credits, and creating a related credit note.")}
             <h4 class="mini reveal">Response</h4>
-            ${codeBlock("6.4.1 Successful Response", "SUCCESS", CREATE_INVOICE_RESPONSE)}
+            ${codeBlock("6.5.1 Successful Response", "SUCCESS", CREATE_INVOICE_RESPONSE)}
             <div class="tbl-wrap reveal"><table><thead><tr><th>Response Field</th><th>Description</th></tr></thead><tbody>
               ${rRow("invoice_id", "Unique Zoho Books invoice ID. Store this ID in Mazad.")}
               ${rRow("invoice_number", "Human-readable invoice number.")}
-              ${rRow("client_customer_id", "Mazad customer ID supplied in <code>mazad_user_id</code>.")}
+              ${rRow("invoice_status", "Invoice status after creation (for example <code>sent</code>).")}
+              ${rRow("status_updated", "Indicates whether the invoice status was marked as sent.")}
+              ${rRow("mazad_user_id", "Mazad customer ID supplied in <code>mazad_user_id</code>.")}
+              ${rRow("mazad_user_name", "Customer name associated with the invoice.")}
               ${rRow("zoho_customer_id", "Zoho Books customer ID associated with the invoice.")}
-              ${rRow("client_asset_owner_id", "Mazad asset owner ID supplied in <code>mazad_asset_owner</code>.")}
+              ${rRow("mazad_asset_owner_id", "Mazad asset owner ID supplied in <code>mazad_asset_owner</code>.")}
+              ${rRow("mazad_asset_owner_name", "Asset owner name.")}
               ${rRow("zoho_asset_owner_id", "Zoho Books ID of the asset owner.")}
-              ${rRow("customer_name", "Customer name associated with the invoice.")}
-              ${rRow("asset_owner_name", "Asset owner name.")}
               ${rRow("message", "Operation result message.")}
             </tbody></table></div>
           </article>
 
           <article class="chunk endpoint" id="ep-get-invoice-pdf" data-title="Get Invoice PDF" data-group="Invoice APIs" data-method="GET" data-spy="ep-get-invoice-pdf">
-            ${epHead("ep-get-invoice-pdf", "GET", "Get Invoice PDF", "6.5")}
+            ${epHead("ep-get-invoice-pdf", "GET", "Get Invoice PDF", "6.6")}
             <p class="reveal">Downloads a specific invoice as a PDF file using its Zoho Books invoice ID.</p>
             ${booksUrlBox("GET", "invoices/{INVOICE_ID}", [ORG_PARAM, ["accept", "pdf"]])}
             <div class="meta-chips reveal">${authChip}<span class="chip">Response <b>application/pdf (file)</b></span></div>
@@ -814,7 +1412,7 @@ const documentationMarkup = `
 
           <section class="chunk" id="payments" data-title="Payment APIs" data-group="Payment APIs" data-spy="payments">
             ${sec("07", "Payment APIs", "payments")}
-            <p class="reveal">Three payment operations are available. <a href="#ep-create-deposit">Create Customer Deposit</a> records money received from a customer as an advance (unapplied) payment. <a href="#ep-create-payment">Apply Payment to Invoices</a> creates a payment and applies it directly to one or more invoices. <a href="#ep-apply-credit">Apply Credit to Invoice</a> applies an existing customer payment — such as a deposit recorded earlier — to an invoice. <a href="#ep-refund">Refund</a> returns money from the customer's available credit.</p>
+            <p class="reveal">Five payment operations are available. <a href="#ep-create-deposit">Create Customer Deposit</a> records money received from a customer as an advance (unapplied) payment. <a href="#ep-create-payment">Apply Payment to Invoices</a> creates a payment and applies it directly to one or more invoices. <a href="#ep-apply-credit">Apply Credit to Invoice</a> applies an existing customer payment — such as a deposit recorded earlier — to an invoice. <a href="#ep-get-customer-payments">Get Customer Payments</a> retrieves a customer's recorded payments and unused credit balances via OAuth. <a href="#ep-refund">Refund</a> returns money from the customer's available credit.</p>
           </section>
 
           <article class="chunk endpoint" id="ep-create-deposit" data-title="Create Customer Deposit" data-group="Payment APIs" data-method="POST" data-spy="ep-create-deposit">
@@ -841,17 +1439,17 @@ const documentationMarkup = `
                 pRow(
                   "rrn",
                   true,
-                  "Retrieval Reference Number from the payment gateway. It is recorded as the payment reference in Zoho Books.",
+                  "Retrieval Reference Number from the payment gateway. It is recorded as the Zoho Books <code>reference_number</code>.",
                 ),
                 pRow(
                   "channel",
-                  false,
-                  "Payment channel. Supported values: <code>gateway</code>, <code>benefit</code>, <code>cheque</code>, <code>bank_transfer</code>, <code>fawri</code>, <code>pos</code>. Optional only when both <code>account_id</code> and <code>mode</code> are provided.",
+                  true,
+                  "Payment channel. Determines the receiving account and payment mode automatically. Supported values: <code>gateway</code>, <code>benefit</code>, <code>cheque</code>, <code>bank_transfer</code>, <code>fawri</code>, <code>pos</code> (CrediMax is discontinued).",
                 ),
                 pRow(
-                  "mode",
+                  "payment_mode",
                   false,
-                  "Payment mode. Supported values: <code>creditcard</code>, <code>check</code>, <code>banktransfer</code>.",
+                  "Payment mode. Supported values: <code>creditcard</code>, <code>check</code>, <code>banktransfer</code>. If supplied, it must match the mode determined by <code>channel</code>.",
                 ),
                 pRow(
                   "date",
@@ -867,17 +1465,18 @@ const documentationMarkup = `
             )}
             ${callout("warn", "RRN is mandatory", "Every deposit must carry the <code>rrn</code> returned by the payment gateway. It is the reference the deposit is recorded under in Zoho Books, so it should be stored in Mazad alongside the deposit.")}
             <h4 class="mini reveal">Channel &rarr; deposit account mapping</h4>
-            <p class="reveal">When <code>channel</code> is supplied, the receiving account and the payment mode are resolved automatically using the mapping below. The Zoho Books account IDs are listed for both environments: use the <b>Sandbox</b> ID against the Sandbox organization (<code>${ORG_ID}</code>) and the <b>Production</b> ID against the live organization.</p>
+            <p class="reveal">The <code>channel</code> field resolves the receiving account and payment mode automatically using the mapping below. The Zoho Books account IDs are listed for both environments: use the <b>Sandbox</b> ID against the Sandbox organization (<code>${ORG_ID}</code>) and the <b>Production</b> ID against the live organization.</p>
             <div class="tbl-wrap reveal"><table><thead><tr><th>Channel</th><th>Deposit account</th><th>Account ID (Sandbox)</th><th>Account ID (Production)</th><th>Mode</th></tr></thead><tbody>
               <tr><td><code>gateway</code><br /><small>Apple Pay, Mastercard, Visa, Amex</small></td><td>NBB Merchant 191327199 (10551)</td><td><code>1528435000000305020</code></td><td><code>6939116000001191479</code></td><td><code>creditcard</code></td></tr>
               <tr><td><code>benefit</code></td><td>NBB Merchant 15170600 (10551C)</td><td><code>1528435000000305044</code></td><td><code>6939116000002836082</code></td><td><code>creditcard</code></td></tr>
               <tr><td><code>cheque</code></td><td>Deposits &mdash; Pending Bank Allocation (554433)</td><td><code>1528435000000305028</code></td><td><code>6939116000001272452</code></td><td><code>check</code></td></tr>
               <tr><td><code>bank_transfer</code> / <code>fawri</code></td><td>Deposits &mdash; Pending Bank Allocation (554433)</td><td><code>1528435000000305028</code></td><td><code>6939116000001272452</code></td><td><code>banktransfer</code></td></tr>
-              <tr><td><code>pos</code></td><td>Deposits &mdash; NBB Merchant Account (910911199) (10551B)  </td><td><code>1528435000000305036</code></td><td><code>6939116000002836072</code></td><td><code>creditcard</code></td></tr>
+              <tr><td><code>pos</code></td><td>Deposits &mdash; NBB Merchant Account (910911199) (10551B)</td><td><code>1528435000000305036</code></td><td><code>6939116000002836072</code></td><td><code>creditcard</code></td></tr>
             </tbody></table></div>
-            ${callout("warn", "Match the ID to the environment", `Account IDs are not shared between organizations. Sending a Production account ID to the Sandbox organization &mdash; or the reverse &mdash; is rejected. The example request above uses the Sandbox ID <code>1528435000000305020</code>.`)}
-            ${callout("ok", "Store the Payment ID", `The deposit is created as a customer payment in Zoho Books. Store the returned payment ID in Mazad — it is the <code>payment_id</code> required by <a href="#ep-apply-credit">Apply Credit to Invoice</a> when the deposit is later used against an invoice.`)}
-            ${callout("info", "Response", "The response follows the same envelope as the other webhook APIs: <code>code</code>, <code>message</code> and a <code>response</code> object carrying the created payment details and the mapped Zoho customer.")}
+            ${callout("warn", "Match the ID to the environment", `Account IDs are not shared between organizations. Sending a Production account ID to the Sandbox organization &mdash; or the reverse &mdash; is rejected.`)}
+            ${callout("ok", "Store the Payment ID", `The deposit is created as a customer payment in Zoho Books. Store the returned <code>payment_id</code> in Mazad — it is required by <a href="#ep-apply-credit">Apply Credit to Invoice</a> when the deposit is later used against an invoice.`)}
+            <h4 class="mini reveal">Response</h4>
+            ${codeBlock("7.1.1 Successful Response", "SUCCESS", CUSTOMER_DEPOSIT_RESPONSE)}
           </article>
 
           <article class="chunk endpoint" id="ep-create-payment" data-title="Apply Payment to Invoices" data-group="Payment APIs" data-method="POST" data-spy="ep-create-payment">
@@ -954,9 +1553,12 @@ const documentationMarkup = `
             <div class="tbl-wrap reveal"><table><thead><tr><th>Response Field</th><th>Description</th></tr></thead><tbody>
               ${rRow("payment_id", "Unique Zoho Books payment ID.")}
               ${rRow("payment_number", "Payment number generated by Zoho Books.")}
-              ${rRow("client_customer_id", "Mazad customer ID supplied in <code>mazad_user_id</code>.")}
+              ${rRow("mazad_user_id", "Mazad customer ID supplied in <code>mazad_user_id</code>.")}
+              ${rRow("mazad_user_name", "Customer associated with the payment.")}
               ${rRow("zoho_customer_id", "Zoho Books customer ID.")}
-              ${rRow("customer_name", "Customer associated with the payment.")}
+              ${rRow("amount_paid", "Total payment amount recorded.")}
+              ${rRow("total_amount_applied", "Total amount applied across invoices.")}
+              ${rRow("invoices[]", "Per-invoice allocation summary with <code>invoice_balance_before</code> and <code>invoice_balance_after</code>.")}
               ${rRow("message", "Operation result message.")}
             </tbody></table></div>
           </article>
@@ -990,7 +1592,7 @@ const documentationMarkup = `
                 pRow(
                   "payment_id",
                   true,
-                  'Zoho Books payment ID holding the unapplied credit, for example <code>1528435000000519134</code>. This is the payment ID returned by <a href="#ep-create-deposit">Create Customer Deposit</a> or <a href="#ep-create-payment">Apply Payment to Invoices</a>.',
+                  'Zoho Books payment ID holding the unapplied credit, for example <code>1528435000000519134</code>. This is the payment ID returned by <a href="#ep-create-deposit">Create Customer Deposit</a>, <a href="#ep-create-payment">Apply Payment to Invoices</a>, or <a href="#ep-get-customer-payments">Get Customer Payments</a>.',
                   true,
                 ),
                 pRow(
@@ -1003,11 +1605,40 @@ const documentationMarkup = `
             )}
             ${callout("warn", "Credit must be available", "Each <code>payment_id</code> must have enough unapplied balance for the requested <code>amount</code>, and the payment must belong to the same customer as the invoice. Applying more than the available credit, or applying more than the invoice balance due, is rejected.")}
             ${callout("info", "Using several credits", "To settle one invoice from multiple deposits or payments, add one entry per payment to the <code>payments</code> array, each with the amount to draw from it.")}
-            ${callout("info", "Response", "The response follows the same envelope as the other webhook APIs: <code>code</code>, <code>message</code> and a <code>response</code> object confirming the invoice and the applied credits.")}
+            <h4 class="mini reveal">Response</h4>
+            ${codeBlock("7.3.1 Successful Response", "SUCCESS", APPLY_CREDIT_RESPONSE)}
+          </article>
+
+          <article class="chunk endpoint" id="ep-get-customer-payments" data-title="Get Customer Payments" data-group="Payment APIs" data-method="GET" data-spy="ep-get-customer-payments">
+            ${epHead("ep-get-customer-payments", "GET", "Get Customer Payments", "7.4")}
+            <p class="reveal">Retrieves customer payments recorded in Zoho Books for a specific customer, with optional sorting by unapplied credit (<code>unused_amount</code>).</p>
+            ${booksUrlBox("GET", "customerpayments", [ORG_PARAM, ["customer_id", "{CUSTOMER_ID}", true], ["sort_column", "unused_amount"]])}
+            <div class="meta-chips reveal">${authChip}</div>
+            ${paramTable(
+              ["Parameter", "Required", "Description"],
+              [
+                pRow(
+                  "organization_id",
+                  true,
+                  `Zoho Books Sandbox organization ID. Use <code>${ORG_ID}</code>.`,
+                ),
+                pRow(
+                  "customer_id",
+                  true,
+                  `The Zoho Books customer ID whose payments should be retrieved, for example <code>1528435000000291004</code>. Obtain it from <a href="#ep-get-customers">Get Customers</a>.`,
+                ),
+                pRow(
+                  "sort_column",
+                  false,
+                  "Column to sort the returned payments by, for example <code>unused_amount</code> to inspect available customer deposits/credits.",
+                ),
+              ],
+            )}
+            ${callout("info", "Finding unapplied credits", "Sorting by <code>unused_amount</code> lets Mazad inspect which customer payments or deposits still hold unapplied credit that can be passed to <a href=\"#ep-apply-credit\">Apply Credit to Invoice</a> or refunded via <a href=\"#ep-refund\">Refund</a>.")}
           </article>
 
           <article class="chunk endpoint" id="ep-refund" data-title="Refund" data-group="Payment APIs" data-method="POST" data-spy="ep-refund">
-            ${epHead("ep-refund", "POST", "Refund", "7.4")}
+            ${epHead("ep-refund", "POST", "Refund", "7.5")}
             <p class="reveal">Refunds an amount back to a customer. Use it when money already received &mdash; a deposit or a payment &mdash; has to be returned, for example when an auction is cancelled or the customer overpaid.</p>
             ${webhookUrlBox("POST", WH_REFUND)}
             <div class="meta-chips reveal"><span class="chip">Content-Type <b>application/json</b></span><span class="chip">Auth <b>API key in URL (encapiKey)</b></span></div>
@@ -1030,12 +1661,17 @@ const documentationMarkup = `
                 pRow(
                   "rrn",
                   true,
-                  "Retrieval Reference Number of the original gateway transaction being refunded.",
+                  "Retrieval Reference Number of the original payment from Mazad used to look up the existing customer payment.",
                 ),
                 pRow(
                   "refund_reference",
                   true,
-                  "Mazad's own reference for the refund, for example <code>REF-068</code>. Store it so the refund can be traced from both systems.",
+                  "Unique reference for the refund in Zoho Books, for example <code>REF-077</code>. Store it so the refund can be traced from both systems.",
+                ),
+                pRow(
+                  "refund_mode",
+                  false,
+                  "Method of refund, for example <code>bank_transfer</code>.",
                 ),
                 pRow(
                   "date",
@@ -1044,9 +1680,9 @@ const documentationMarkup = `
                 ),
               ],
             )}
-            ${callout("warn", "Field requirements are not annotated in the collection", "Unlike the other webhook requests, the Refund request in the Postman collection carries no per-field annotations. The table above follows the conventions of the other payment APIs &mdash; identifier, amount and references mandatory, date defaulting to today. Confirm against the Zoho function before relying on a field being optional.")}
             ${callout("info", "Refund against available credit", `A refund returns money the customer has already paid in, so the customer must hold enough unapplied credit &mdash; from <a href="#ep-create-deposit">Create Customer Deposit</a> or an unallocated <a href="#ep-create-payment">payment</a>. Credit that has already been applied to an invoice is no longer available to refund.`)}
-            ${callout("info", "Response", "The response follows the same envelope as the other webhook APIs: <code>code</code>, <code>message</code> and a <code>response</code> object describing the refund that was created.")}
+            <h4 class="mini reveal">Response</h4>
+            ${codeBlock("7.5.1 Successful Response", "SUCCESS", REFUND_RESPONSE)}
           </article>
 
           <section class="chunk" id="credit-notes" data-title="Credit Note API" data-group="Credit Note API" data-spy="credit-notes">
@@ -1142,39 +1778,157 @@ const documentationMarkup = `
             ${callout("warn", "Hosted environment", "The URLs returned in this Sandbox integration are served from the Catalyst <b>development</b> environment (<code>&hellip;development.catalystserverless.com</code>). The host portion of the URL will differ in production, so always use the URL exactly as returned by the API rather than constructing it in Mazad.")}
           </article>
 
+          ${suiteBanner("zoho-crm", "crm", "Part II · Zoho CRM", "Zoho CRM APIs", "Custom Deluge function endpoints on Zoho CRM v7 Sandbox for creating and updating Mazad customer contacts.", "Zoho CRM v7")}
+
+          <section class="chunk" id="crm" data-title="Zoho CRM APIs" data-group="Zoho CRM APIs" data-spy="crm">
+            ${sec("10", "Zoho CRM APIs", "crm")}
+            <p class="reveal">These APIs execute Zoho CRM v7 custom functions on <code>sandbox.zohoapis.com</code> and authenticate using <code>auth_type=apikey</code> with the configured <code>zapikey</code> in the query string. Contacts in Zoho CRM are keyed by Mazad's numeric <code>Mazad_User_ID</code>.</p>
+            ${callout("info", "CRM vs Zoho Books authentication", "Unlike Zoho Books OAuth endpoints (<code>Authorization: Zoho-oauthtoken</code>) and Books Incoming Webhooks (<code>encapiKey</code>), Zoho CRM function endpoints use <code>zapikey</code> in the URL.")}
+          </section>
+
+          <article class="chunk endpoint" id="ep-crm-create-contact" data-title="Create a Contact in CRM" data-group="Zoho CRM APIs" data-method="POST" data-spy="ep-crm-create-contact">
+            ${epHead("ep-crm-create-contact", "POST", "Create a Contact in CRM", "10.1")}
+            <p class="reveal">Creates a new contact record in Zoho CRM for a Mazad user, storing personal details, mailing and secondary addresses, and company/KYC attributes.</p>
+            ${crmUrlBox("POST", "contacts_creation")}
+            <div class="meta-chips reveal"><span class="chip">Content-Type <b>application/json</b></span><span class="chip">Auth <b>API key in URL (zapikey)</b></span></div>
+            <h4 class="mini reveal">Request body</h4>
+            ${codeBlock("crm-create-contact.json", "REQUEST", CRM_CREATE_CONTACT_BODY)}
+            <h4 class="mini reveal">Request fields</h4>
+            ${paramTable(
+              ["Field", "Required", "Description"],
+              [
+                pRow("Last_Name", true, "Contact's last name (Single Line)."),
+                pRow("Email", true, "Contact's email address. Must be valid and unique in Zoho CRM."),
+                pRow("Mazad_User_ID", true, "Mazad user ID (digits only, e.g. <code>122980</code>)."),
+                pRow("Salutation", false, "Pick list value. Must match an existing CRM value: <code>Mr.</code>, <code>Mrs.</code>, <code>Ms.</code>, <code>Dr.</code>, or <code>Prof.</code>."),
+                pRow("First_Name", false, "Contact's first name (Single Line)."),
+                pRow("Title", false, "Job title (Single Line)."),
+                pRow("Department", false, "Department name (Single Line)."),
+                pRow("Date_of_Birth", false, "Date of birth in <code>yyyy-MM-dd</code> format."),
+                pRow("Lead_Source", false, "Pick list value (e.g. <code>Advertisement</code>). Must match an existing value in CRM."),
+                pRow("Description", false, "Multi-line contact description."),
+                pRow("Phone", false, "Primary phone number."),
+                pRow("Mobile", false, "Mobile phone number."),
+                pRow("Home_Phone", false, "Home phone number."),
+                pRow("Other_Phone", false, "Alternate phone number."),
+                pRow("Fax", false, "Fax number."),
+                pRow("Secondary_Email", false, "Secondary email address."),
+                pRow("Skype_ID", false, "Skype handle (Single Line)."),
+                pRow("Twitter", false, "Twitter handle without <code>@</code> (Single Line)."),
+                pRow("Email_Opt_Out", false, "Boolean (<code>true</code> or <code>false</code>) indicating email opt-out preference."),
+                pRow("Mailing_Street", false, "Mailing address street line."),
+                pRow("Mailing_City", false, "Mailing address city."),
+                pRow("Mailing_State", false, "Mailing address state."),
+                pRow("Mailing_Zip", false, "Mailing postal/ZIP code (send as text)."),
+                pRow("Mailing_Country", false, "Mailing country."),
+                pRow("Other_Street", false, "Alternate address street line."),
+                pRow("Other_City", false, "Alternate address city."),
+                pRow("Other_State", false, "Alternate address state."),
+                pRow("Other_Zip", false, "Alternate postal/ZIP code (send as text)."),
+                pRow("Other_Country", false, "Alternate country."),
+                pRow("Company_Name", false, "Company name."),
+                pRow("Company_Registration_Number", false, "Company registration number."),
+                pRow("Personal_ID_Number", false, "National / personal identification number."),
+                pRow("Nationality", false, "Contact's nationality."),
+                pRow("Status", false, "Contact verification status picklist (e.g. <code>Not Verified</code>)."),
+                pRow("Gender", false, "Gender value: <code>Male</code>, <code>Female</code>, or <code>Other</code>."),
+              ],
+            )}
+            ${callout("warn", "Unique Email &amp; Picklist Validation", "<code>Email</code> must be valid and unique in Zoho CRM, and picklist fields (<code>Salutation</code>, <code>Lead_Source</code>, <code>Status</code>, <code>Gender</code>) must match configured CRM values or the function rejects the request.")}
+          </article>
+
+          <article class="chunk endpoint" id="ep-crm-edit-customer" data-title="Edit Customer in CRM" data-group="Zoho CRM APIs" data-method="POST" data-spy="ep-crm-edit-customer">
+            ${epHead("ep-crm-edit-customer", "POST", "Edit Customer in CRM", "10.2")}
+            <p class="reveal">Updates an existing customer contact in Zoho CRM using <code>Mazad_User_ID</code> as the lookup key. Supports profile details, addresses, KYC fields, CRM status, and synced receivable/credit balances.</p>
+            ${crmUrlBox("POST", "update_record")}
+            <div class="meta-chips reveal"><span class="chip">Content-Type <b>application/json</b></span><span class="chip">Auth <b>API key in URL (zapikey)</b></span></div>
+            <h4 class="mini reveal">Request body</h4>
+            ${codeBlock("crm-edit-customer.json", "REQUEST", CRM_EDIT_CUSTOMER_BODY)}
+            <h4 class="mini reveal">Request fields</h4>
+            ${paramTable(
+              ["Field", "Required", "Description"],
+              [
+                pRow("Mazad_User_ID", true, "Used to locate the contact in Zoho CRM; must be numeric (e.g. <code>\"1000001\"</code>)."),
+                pRow("Last_Name", false, "Contact's last name. Optional, but cannot be blank if sent."),
+                pRow("Email", false, "Contact's email address. Optional, but must be a valid email format if sent."),
+                pRow("Status", false, "CRM status picklist (e.g. <code>Active</code>). Must match a configured CRM picklist value."),
+                pRow("Salutation", false, "Picklist value (e.g. <code>Mr.</code>). Empty values are ignored."),
+                pRow("First_Name", false, "Contact's first name."),
+                pRow("Assistant", false, "Assistant's name."),
+                pRow("Asst_Phone", false, "Assistant's phone number."),
+                pRow("Date_of_Birth", false, "Date of birth in <code>yyyy-MM-dd</code> format."),
+                pRow("Department", false, "Department name."),
+                pRow("Description", false, "Contact notes / description."),
+                pRow("Lead_Source", false, "Lead source picklist (e.g. <code>Web Download</code>). Must match a CRM picklist value."),
+                pRow("Phone", false, "Primary phone number."),
+                pRow("Mobile", false, "Mobile phone number."),
+                pRow("Home_Phone", false, "Home phone number."),
+                pRow("Other_Phone", false, "Alternate phone number."),
+                pRow("Fax", false, "Fax number."),
+                pRow("Secondary_Email", false, "Secondary email address."),
+                pRow("Skype_ID", false, "Skype handle."),
+                pRow("Title", false, "Job title."),
+                pRow("Twitter", false, "Twitter handle."),
+                pRow("Mailing_Street", false, "Mailing street address."),
+                pRow("Mailing_City", false, "Mailing city."),
+                pRow("Mailing_State", false, "Mailing state."),
+                pRow("Mailing_Zip", false, "Mailing postal/ZIP code."),
+                pRow("Mailing_Country", false, "Mailing country."),
+                pRow("Other_Street", false, "Alternate street address."),
+                pRow("Other_City", false, "Alternate city."),
+                pRow("Other_State", false, "Alternate state."),
+                pRow("Other_Zip", false, "Alternate postal/ZIP code."),
+                pRow("Other_Country", false, "Alternate country."),
+                pRow("Company_Name", false, "Company name."),
+                pRow("Company_Registration_Number", false, "Company registration number."),
+                pRow("Personal_ID_Number", false, "National / personal ID number."),
+                pRow("Nationality", false, "Nationality."),
+                pRow("Gender", false, "Gender (<code>Male</code>, <code>Female</code>, or <code>Other</code>)."),
+                pRow("Outstanding_Receivables", false, "Outstanding receivables currency amount (must be numeric, e.g. <code>1500.75</code>)."),
+                pRow("Unused_Credits", false, "Unused customer credits currency amount (must be numeric, e.g. <code>200.00</code>)."),
+                pRow("Email_Opt_Out", false, "Boolean (<code>true</code> or <code>false</code>)."),
+              ],
+            )}
+            ${callout("info", "Partial Updates", "<code>Mazad_User_ID</code> is the only required field. Empty optional text/phone/date fields are ignored, whereas <code>Last_Name</code> cannot be blank if included and <code>Email</code> must remain valid.")}
+          </article>
+
           <section class="chunk" id="flow" data-title="Recommended Integration Flow" data-group="Integration Guide" data-spy="flow">
-            ${sec("10", "Recommended Integration Flow", "flow")}
-            <p class="reveal">The following sequence summarizes the intended interaction between Mazad and the Zoho Books integration.</p>
+            ${sec("11", "Recommended Integration Flow", "flow")}
+            <p class="reveal">The following sequence summarizes the intended interaction between Mazad, Zoho CRM, and Zoho Books.</p>
             <div class="flow">
-              ${step(1, "Retrieve customers", "Call Get Customers and use pagination to retrieve the required customer data.", "#ep-get-customers")}
-              ${step(2, "Map the customer", "Use the Mazad customer ID as <code>mazad_user_id</code> and the Mazad asset owner ID as <code>mazad_asset_owner</code>. Keep the corresponding Zoho customer information available for future operations.")}
-              ${step(3, "Create invoice", "Send the invoice payload with <code>mazad_user_id</code> and the required invoice and line-item information.", "#ep-create-invoice")}
-              ${step(4, "Store invoice ID", "On successful creation, store the returned <code>invoice_id</code> in Mazad's database against the corresponding customer/transaction.")}
-              ${step(5, "Retrieve invoice", "Use the stored <code>invoice_id</code> whenever the invoice needs to be retrieved or referenced.", "#ep-get-invoice")}
-              ${step(6, "Generate the invoice URLs", "Pass the stored <code>invoice_id</code> to Get Invoice View &amp; Download URL, then use <code>view_url</code> to display the invoice and <code>download_url</code> to download it.", "#ep-view-url")}
-              ${step(7, "Record a deposit", "When a customer pays in advance, record the money with Create Customer Deposit, passing the gateway <code>rrn</code> and the <code>channel</code>. Store the returned payment ID.", "#ep-create-deposit")}
-              ${step(8, "Apply payment to invoices", "When payment is received against invoices, send the <code>channel</code>, the gateway <code>rrn</code> and one entry per invoice, with the allocations adding up to the payment <code>amount</code>.", "#ep-create-payment")}
-              ${step(9, "Apply existing credit", "To settle an invoice from a deposit or an unapplied payment, pass the <code>invoice_id</code> with the <code>payment_id</code> and amount to Apply Credit to Invoice.", "#ep-apply-credit")}
-              ${step(10, "Create credit note", "If a credit note is required, pass the relevant <code>invoice_id</code> dynamically in the Create Credit Note URL.", "#ep-create-credit-note")}
-              ${step(11, "Refund when required", "If money has to be returned to the customer, call Refund with the original gateway <code>rrn</code> and Mazad's own <code>refund_reference</code>.", "#ep-refund")}
+              ${step(1, "Onboard contact in Zoho CRM", "When a user registers in Mazad, call Create a Contact in CRM with <code>Last_Name</code>, <code>Email</code> and numeric <code>Mazad_User_ID</code>.", "#ep-crm-create-contact")}
+              ${step(2, "Update customer in Zoho CRM", "When profile details, verification <code>Status</code>, or balances change, call Edit Customer in CRM using <code>Mazad_User_ID</code>.", "#ep-crm-edit-customer")}
+              ${step(3, "Retrieve Books customers", "Call Get Customers and use pagination to retrieve the Zoho Books customer IDs when needed.", "#ep-get-customers")}
+              ${step(4, "Map the customer", "Use the Mazad customer ID as <code>mazad_user_id</code> and the Mazad asset owner ID as <code>mazad_asset_owner</code> for Books webhooks.")}
+              ${step(5, "Create invoice", "Send the invoice payload with <code>mazad_user_id</code> and the required invoice and line-item information.", "#ep-create-invoice")}
+              ${step(6, "Store invoice ID", "On successful creation, store the returned <code>invoice_id</code> in Mazad's database against the corresponding customer/transaction.")}
+              ${step(7, "Retrieve invoices", "Use Get an Invoice (by <code>invoice_id</code>) or Get Invoices of a Customer (OAuth or Webhook) to inspect balances and statuses.", "#ep-customer-invoices-webhook")}
+              ${step(8, "Generate the invoice URLs", "Pass the stored <code>invoice_id</code> to Get Invoice View &amp; Download URL, then use <code>view_url</code> to display the invoice and <code>download_url</code> to download it.", "#ep-view-url")}
+              ${step(9, "Record a deposit", "When a customer pays in advance, record the money with Create Customer Deposit, passing the gateway <code>rrn</code> and the <code>channel</code>. Store the returned <code>payment_id</code>.", "#ep-create-deposit")}
+              ${step(10, "Apply payment to invoices", "When payment is received against invoices, send the <code>channel</code>, the gateway <code>rrn</code> and one entry per invoice, with the allocations adding up to the payment <code>amount</code>.", "#ep-create-payment")}
+              ${step(11, "Inspect or apply existing credit", "Use Get Customer Payments (sorted by <code>unused_amount</code>) to verify unapplied deposits, then pass <code>invoice_id</code> and <code>payment_id</code> to Apply Credit to Invoice.", "#ep-get-customer-payments")}
+              ${step(12, "Create credit note", "If a credit note is required, pass the relevant <code>invoice_id</code> dynamically in the Create Credit Note URL.", "#ep-create-credit-note")}
+              ${step(13, "Refund when required", "If money has to be returned to the customer, call Refund with the original gateway <code>rrn</code> and Mazad's own <code>refund_reference</code>.", "#ep-refund")}
             </div>
           </section>
 
           <section class="chunk" id="rules" data-title="Key Integration Rules" data-group="Integration Guide" data-spy="rules">
-            ${sec("11", "Key Integration Rules", "rules")}
+            ${sec("12", "Key Integration Rules", "rules")}
             <ul class="rules">
-              <li class="card reveal"><code>mazad_user_id</code> must contain the customer's ID from the Mazad database, and <code>mazad_asset_owner</code> the asset (lot) owner's ID from the Mazad database. Each must resolve to exactly one customer in Zoho Books.</li>
+              <li class="card reveal"><code>mazad_user_id</code> (Books) and <code>Mazad_User_ID</code> (CRM) must use the customer's ID from the Mazad database. In Books, <code>mazad_user_id</code> and <code>mazad_asset_owner</code> must each resolve to exactly one customer.</li>
+              <li class="card reveal">In Zoho CRM, <code>Create a Contact in CRM</code> requires a unique valid <code>Email</code>, <code>Last_Name</code>, and numeric <code>Mazad_User_ID</code>; <code>Edit Customer in CRM</code> looks up records by numeric <code>Mazad_User_ID</code>.</li>
+              <li class="card reveal">CRM picklist fields (<code>Salutation</code>, <code>Lead_Source</code>, <code>Status</code>, <code>Gender</code>) must match configured Zoho CRM picklist values, and currency fields (<code>Outstanding_Receivables</code>, <code>Unused_Credits</code>) must be numeric.</li>
               <li class="card reveal">The Zoho Books Organization ID used in this documentation is <code>${ORG_ID}</code> and belongs to the Sandbox environment.</li>
               <li class="card reveal">Store the <code>invoice_id</code> returned by Create Invoice in the Mazad database. Do not rely only on <code>invoice_number</code> for future API calls.</li>
               <li class="card reveal">Every invoice line item must carry a <code>books_item_id</code> referencing an existing Zoho Books item, together with a numeric <code>rate</code> and <code>quantity</code>.</li>
               <li class="card reveal">For invoice line items, provide <code>tax_id</code> when a specific Zoho Books tax must be applied to that item. The tax is applied only to the line item where the <code>tax_id</code> is supplied.</li>
               <li class="card reveal">Tax IDs can be located in Zoho Books → Settings → Taxes by searching for the required tax.</li>
               <li class="card reveal">For customer/vendor lists, use <code>page</code> to retrieve subsequent pages and <code>per_page</code> to control the number of records per page.</li>
-              <li class="card reveal"><code>customer_id</code> and <code>invoice_id</code> used by subsequent APIs should be dynamically supplied using IDs obtained from the relevant API responses or stored by Mazad.</li>
-              <li class="card reveal">Create Customer Deposit requires the gateway <code>rrn</code>. If <code>channel</code> is omitted, both <code>account_id</code> and <code>mode</code> must be supplied instead.</li>
+              <li class="card reveal"><code>customer_id</code> and <code>invoice_id</code> used by subsequent OAuth APIs should be dynamically supplied using IDs obtained from the relevant API responses or stored by Mazad.</li>
+              <li class="card reveal">Create Customer Deposit requires both <code>channel</code> and the gateway <code>rrn</code>. Optional <code>payment_mode</code> must match the mode mapped to the chosen <code>channel</code>.</li>
               <li class="card reveal">Apply Payment to Invoices requires both <code>channel</code> and <code>rrn</code>, and the invoice allocations must add up to exactly the payment <code>amount</code>. <code>payment_mode</code> is optional but must agree with the channel when sent.</li>
               <li class="card reveal">Store the gateway <code>rrn</code> against every deposit, payment and refund &mdash; it is the reference that ties the Zoho Books record back to the payment gateway transaction.</li>
-              <li class="card reveal">Store the <code>payment_id</code> returned when a deposit or a payment is created. It is required by Apply Credit to Invoice to allocate the remaining credit to an invoice.</li>
+              <li class="card reveal">Store the <code>payment_id</code> returned when a deposit or a payment is created (or retrieve it via Get Customer Payments). It is required by Apply Credit to Invoice to allocate remaining credit.</li>
               <li class="card reveal">Apply Credit to Invoice can only draw on unapplied credit belonging to the same customer as the invoice, and the amount cannot exceed the payment's remaining balance.</li>
               <li class="card reveal">For Create Credit Note, the <code>invoice_id</code> is supplied in the URL by the client.</li>
               <li class="card reveal">The invoice URLs are returned in the <code>view_url</code> (open in browser) and <code>download_url</code> (download as a file) fields of the Get Invoice View &amp; Download URL response. Store or use the URLs exactly as returned; do not construct them in Mazad.</li>
@@ -1182,39 +1936,57 @@ const documentationMarkup = `
           </section>
 
           <section class="chunk" id="quick-reference" data-title="API Quick Reference" data-group="Integration Guide" data-spy="quick-reference">
-            ${sec("12", "API Quick Reference", "quick-reference")}
-            <p class="reveal">All APIs documented in this guide, grouped by category. The <b>Auth</b> column shows how each request is authenticated: <code>OAuth</code> uses the <code>Authorization: Zoho-oauthtoken</code> header, while <code>API key</code> requests carry the <code>encapiKey</code> in the URL.</p>
+            ${sec("13", "API Quick Reference", "quick-reference")}
+            <p class="reveal">All APIs documented in this guide, separated into <b>Zoho Books APIs</b> and <b>Zoho CRM APIs</b>. The <b>Auth</b> column shows how each request is authenticated: <code>OAuth</code> uses <code>Authorization: Zoho-oauthtoken</code>, <code>encapiKey</code> is used by Books Incoming Webhooks, and <code>zapikey</code> is used by Zoho CRM v7 functions.</p>
+            <h4 class="mini reveal">Zoho Books APIs</h4>
             <div class="tbl-wrap reveal"><table><thead><tr><th>Category</th><th>API</th><th>Method</th><th>Auth</th><th>Purpose</th></tr></thead><tbody>
               <tr><td rowspan="2">Authentication</td><td><a href="#ep-token-init">Access Token and Refresh Token</a></td><td><span class="method POST">POST</span></td><td>&mdash;</td><td>Initialize OAuth access and refresh tokens.</td></tr>
               <tr><td><a href="#ep-token-refresh">Get Access Token</a></td><td><span class="method POST">POST</span></td><td>&mdash;</td><td>Refresh the active access token.</td></tr>
               <tr><td rowspan="2">Customers &amp; Vendors</td><td><a href="#ep-get-customers">Get Customers</a></td><td><span class="method GET">GET</span></td><td>OAuth</td><td>Retrieve customer contacts with pagination.</td></tr>
               <tr><td><a href="#ep-get-vendors">Get Vendors</a></td><td><span class="method GET">GET</span></td><td>OAuth</td><td>Retrieve vendor contacts with pagination.</td></tr>
-              <tr><td rowspan="5">Invoices</td><td><a href="#ep-get-invoices">Get Invoices</a></td><td><span class="method GET">GET</span></td><td>OAuth</td><td>Retrieve invoices for the organization.</td></tr>
-              <tr><td><a href="#ep-customer-invoices">Get Customer Invoices</a></td><td><span class="method GET">GET</span></td><td>OAuth</td><td>Retrieve invoices for a customer.</td></tr>
-              <tr><td><a href="#ep-get-invoice">Get Invoice</a></td><td><span class="method GET">GET</span></td><td>OAuth</td><td>Retrieve a specific invoice by invoice ID.</td></tr>
-              <tr><td><a href="#ep-create-invoice">Create Invoice</a></td><td><span class="method POST">POST</span></td><td>API key</td><td>Create an invoice from Mazad information.</td></tr>
+              <tr><td rowspan="6">Invoices</td><td><a href="#ep-get-invoices">Get Invoices</a></td><td><span class="method GET">GET</span></td><td>OAuth</td><td>Retrieve invoices for the organization.</td></tr>
+              <tr><td><a href="#ep-customer-invoices">Get Invoices of a Customer (OAuth)</a></td><td><span class="method GET">GET</span></td><td>OAuth</td><td>Retrieve invoices for a Zoho <code>customer_id</code>.</td></tr>
+              <tr><td><a href="#ep-customer-invoices-webhook">Get Invoices of a Customer (Webhook)</a></td><td><span class="method GET">GET</span></td><td>encapiKey</td><td>Retrieve customer invoices and totals by <code>mazad_user_id</code>.</td></tr>
+              <tr><td><a href="#ep-get-invoice">Get an Invoice</a></td><td><span class="method GET">GET</span></td><td>OAuth</td><td>Retrieve a specific invoice by invoice ID.</td></tr>
+              <tr><td><a href="#ep-create-invoice">Create Invoice</a></td><td><span class="method POST">POST</span></td><td>encapiKey</td><td>Create an invoice from Mazad information.</td></tr>
               <tr><td><a href="#ep-get-invoice-pdf">Get Invoice PDF</a></td><td><span class="method GET">GET</span></td><td>OAuth</td><td>Download an invoice as a PDF file.</td></tr>
-              <tr><td rowspan="4">Payments</td><td><a href="#ep-create-deposit">Create Customer Deposit</a></td><td><span class="method POST">POST</span></td><td>API key</td><td>Record an advance customer deposit.</td></tr>
-              <tr><td><a href="#ep-create-payment">Apply Payment to Invoices</a></td><td><span class="method POST">POST</span></td><td>API key</td><td>Create a payment and apply it to invoice(s).</td></tr>
-              <tr><td><a href="#ep-apply-credit">Apply Credit to Invoice</a></td><td><span class="method POST">POST</span></td><td>API key</td><td>Apply an existing payment/credit to an invoice.</td></tr>
-              <tr><td><a href="#ep-refund">Refund</a></td><td><span class="method POST">POST</span></td><td>API key</td><td>Refund an amount from the customer's available credit.</td></tr>
+              <tr><td rowspan="5">Payments</td><td><a href="#ep-create-deposit">Create Customer Deposit</a></td><td><span class="method POST">POST</span></td><td>encapiKey</td><td>Record an advance customer deposit.</td></tr>
+              <tr><td><a href="#ep-create-payment">Apply Payment to Invoices</a></td><td><span class="method POST">POST</span></td><td>encapiKey</td><td>Create a payment and apply it to invoice(s).</td></tr>
+              <tr><td><a href="#ep-apply-credit">Apply Credit to Invoice</a></td><td><span class="method POST">POST</span></td><td>encapiKey</td><td>Apply an existing payment/credit to an invoice.</td></tr>
+              <tr><td><a href="#ep-get-customer-payments">Get Customer Payments</a></td><td><span class="method GET">GET</span></td><td>OAuth</td><td>Retrieve customer payments sorted by <code>unused_amount</code>.</td></tr>
+              <tr><td><a href="#ep-refund">Refund</a></td><td><span class="method POST">POST</span></td><td>encapiKey</td><td>Refund an amount from the customer's available credit.</td></tr>
               <tr><td>Credit Notes</td><td><a href="#ep-create-credit-note">Create Credit Note</a></td><td><span class="method POST">POST</span></td><td>OAuth</td><td>Create a credit note against an invoice.</td></tr>
-              <tr><td>Invoice URLs</td><td><a href="#ep-view-url">Get Invoice View &amp; Download URL</a></td><td><span class="method GET">GET</span></td><td>API key</td><td>Generate the hosted view and download URLs for an invoice.</td></tr>
+              <tr><td>Invoice URLs</td><td><a href="#ep-view-url">Get Invoice View &amp; Download URL</a></td><td><span class="method GET">GET</span></td><td>encapiKey</td><td>Generate the hosted view and download URLs for an invoice.</td></tr>
+            </tbody></table></div>
+            <h4 class="mini reveal">Zoho CRM APIs</h4>
+            <div class="tbl-wrap reveal"><table><thead><tr><th>Category</th><th>API</th><th>Method</th><th>Auth</th><th>Purpose</th></tr></thead><tbody>
+              <tr><td rowspan="2">CRM Contacts</td><td><a href="#ep-crm-create-contact">Create a Contact in CRM</a></td><td><span class="method POST">POST</span></td><td>zapikey</td><td>Create a new contact in Zoho CRM for a Mazad user.</td></tr>
+              <tr><td><a href="#ep-crm-edit-customer">Edit Customer in CRM</a></td><td><span class="method POST">POST</span></td><td>zapikey</td><td>Update an existing CRM contact by <code>Mazad_User_ID</code>.</td></tr>
             </tbody></table></div>
             <h4 class="mini reveal">Where the IDs come from</h4>
-            <p class="reveal">Most requests are chained together by IDs returned from an earlier call. The table below summarizes which API produces each ID and which APIs consume it.</p>
+            <p class="reveal">Most requests are chained together by IDs returned from an earlier call or stored in Mazad. The table below summarizes which API produces each ID and which APIs consume it.</p>
             <div class="tbl-wrap reveal"><table><thead><tr><th>ID</th><th>Produced by</th><th>Used by</th></tr></thead><tbody>
-              <tr><td><code>customer_id</code></td><td><a href="#ep-get-customers">Get Customers</a></td><td><a href="#ep-customer-invoices">Get Customer Invoices</a>, <a href="#ep-create-credit-note">Create Credit Note</a></td></tr>
-              <tr><td><code>invoice_id</code></td><td><a href="#ep-create-invoice">Create Invoice</a>, <a href="#ep-get-invoices">Get Invoices</a></td><td><a href="#ep-get-invoice">Get Invoice</a>, <a href="#ep-get-invoice-pdf">Get Invoice PDF</a>, <a href="#ep-create-payment">Apply Payment to Invoices</a>, <a href="#ep-apply-credit">Apply Credit to Invoice</a>, <a href="#ep-create-credit-note">Create Credit Note</a>, <a href="#ep-view-url">Get Invoice View &amp; Download URL</a></td></tr>
-              <tr><td><code>payment_id</code></td><td><a href="#ep-create-deposit">Create Customer Deposit</a>, <a href="#ep-create-payment">Apply Payment to Invoices</a></td><td><a href="#ep-apply-credit">Apply Credit to Invoice</a></td></tr>
+              <tr><td><code>Mazad_User_ID</code> / <code>mazad_user_id</code></td><td>Mazad database</td><td><a href="#ep-crm-create-contact">Create a Contact in CRM</a>, <a href="#ep-crm-edit-customer">Edit Customer in CRM</a>, <a href="#ep-create-invoice">Create Invoice</a>, <a href="#ep-customer-invoices-webhook">Get Invoices of a Customer (Webhook)</a>, <a href="#ep-create-deposit">Create Customer Deposit</a>, <a href="#ep-create-payment">Apply Payment to Invoices</a>, <a href="#ep-apply-credit">Apply Credit to Invoice</a>, <a href="#ep-refund">Refund</a></td></tr>
+              <tr><td><code>customer_id</code></td><td><a href="#ep-get-customers">Get Customers</a></td><td><a href="#ep-customer-invoices">Get Invoices of a Customer (OAuth)</a>, <a href="#ep-get-customer-payments">Get Customer Payments</a>, <a href="#ep-create-credit-note">Create Credit Note</a></td></tr>
+              <tr><td><code>invoice_id</code></td><td><a href="#ep-create-invoice">Create Invoice</a>, <a href="#ep-get-invoices">Get Invoices</a>, <a href="#ep-customer-invoices-webhook">Get Invoices of a Customer (Webhook)</a></td><td><a href="#ep-get-invoice">Get an Invoice</a>, <a href="#ep-get-invoice-pdf">Get Invoice PDF</a>, <a href="#ep-create-payment">Apply Payment to Invoices</a>, <a href="#ep-apply-credit">Apply Credit to Invoice</a>, <a href="#ep-create-credit-note">Create Credit Note</a>, <a href="#ep-view-url">Get Invoice View &amp; Download URL</a></td></tr>
+              <tr><td><code>payment_id</code></td><td><a href="#ep-create-deposit">Create Customer Deposit</a>, <a href="#ep-create-payment">Apply Payment to Invoices</a>, <a href="#ep-get-customer-payments">Get Customer Payments</a></td><td><a href="#ep-apply-credit">Apply Credit to Invoice</a></td></tr>
               <tr><td><code>rrn</code></td><td>The payment gateway</td><td><a href="#ep-create-deposit">Create Customer Deposit</a>, <a href="#ep-create-payment">Apply Payment to Invoices</a>, <a href="#ep-refund">Refund</a></td></tr>
               <tr><td><code>books_item_id</code></td><td>Zoho Books &rarr; Items</td><td><a href="#ep-create-invoice">Create Invoice</a> line items</td></tr>
               <tr><td><code>tax_id</code></td><td>Zoho Books &rarr; Settings &rarr; Taxes</td><td><a href="#ep-create-invoice">Create Invoice</a> line items</td></tr>
-              <tr><td><code>account_id</code></td><td>Zoho Books &rarr; Chart of Accounts</td><td><a href="#ep-create-deposit">Create Customer Deposit</a></td></tr>
+              <tr><td><code>account_id</code></td><td>Zoho Books &rarr; Chart of Accounts</td><td><a href="#ep-create-deposit">Create Customer Deposit</a> (resolved via <code>channel</code>)</td></tr>
             </tbody></table></div>
           </section>
 
-          <footer><span>© Mazad × Zoho Books · Client API Documentation</span><span>Version 1.0 · October 2026</span></footer>
+          <section class="chunk" id="test-cases" data-title="Test Cases" data-group="Test Cases" data-spy="test-cases">
+            ${sec("14", "Test Cases", "test-cases")}
+            <p class="reveal">This section lists ${TC_TOTAL} test cases that cover every Zoho Books and Zoho CRM API in this guide: the expected behaviour for valid requests (<span class="tc-type pos">Positive</span>) and for requests that must be refused (<span class="tc-type neg">Negative</span>). The final column is left empty so each case can be marked <b>Pass</b> or <b>Fail</b> during testing.</p>
+            ${callout("info", "How to read the tests", `Test against the Zoho Books <b>Sandbox</b> organization (<code>${ORG_ID}</code>) and Zoho CRM <b>Sandbox</b> (<code>sandbox.zohoapis.com</code>). Use test customers and test amounts, and keep the <code>invoice_id</code>, <code>payment_id</code>, and <code>Mazad_User_ID</code> values used in earlier steps, because later cases depend on them. Where the expected result says a request is <b>rejected</b>, the exact wording of the error message depends on the Zoho function; the requirement is that the request fails and no record is created.`)}
+            <div class="tbl-wrap reveal"><table><thead><tr><th>Category</th><th>Test IDs</th><th>Cases</th></tr></thead><tbody>${TEST_CASES.map((g) => { const ids = g.apis.flatMap((a) => a.rows.map((r) => r[0])); return `<tr><td><a href="#${g.id}">${g.title}</a></td><td><code>${ids[0]}</code> &ndash; <code>${ids[ids.length - 1]}</code></td><td>${ids.length}</td></tr>`; }).join("")}<tr><td><a href="#tc-end-to-end">End-to-end scenarios</a></td><td><code>E2E-01</code> &ndash; <code>E2E-0${TC_END_TO_END.length}</code></td><td>${TC_END_TO_END.length}</td></tr></tbody></table></div>
+          </section>
+${TEST_CASES.map(tcGroup).join("")}
+${tcEndToEnd}
+
+          <footer><span>© Mazad × Zoho Books &amp; CRM · Client API Documentation</span><span>Version 1.0 · October 2026</span></footer>
         </div>
       </main>
     </div>
